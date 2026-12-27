@@ -1,0 +1,2305 @@
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SMP Pintar — Belajar Seru untuk Siswa SMP</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-800-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  background: linear-gradient(135deg, #e0e7ff 0%, #fce7f3 50%, #dbeafe 100%);
+  min-height: 100vh;
+  color: #1e293b;
+  overflow-x: hidden;
+}
+body { background-attachment: fixed; padding-bottom: env(safe-area-inset-bottom); }
+
+/* ===== Animations ===== */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes rainbow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+@keyframes slideRight { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.5); } 50% { box-shadow: 0 0 40px rgba(99,102,241,0.8); } }
+
+.animate-fade { animation: fadeIn 0.5s ease; }
+.animate-pop { animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.animate-bounce { animation: bounce 2s ease-in-out infinite; }
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-glow { animation: glow 2s ease-in-out infinite; }
+
+/* ===== Screen System ===== */
+.screen { display: none; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+.container { max-width: 960px; margin: 0 auto; }
+
+/* ===== Splash Screen ===== */
+.splash {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+  background-size: 200% 200%;
+  animation: rainbow 8s ease infinite;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.splash::before, .splash::after {
+  content: ''; position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+}
+.splash::before { width: 350px; height: 350px; top: -120px; left: -120px; }
+.splash::after { width: 450px; height: 450px; bottom: -180px; right: -180px; }
+.splash-card {
+  background: white;
+  border-radius: 32px;
+  padding: 32px 24px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+  position: relative;
+  z-index: 1;
+}
+.splash-emoji {
+  font-size: 80px;
+  animation: bounce 2s ease-in-out infinite;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+.splash-title {
+  font-size: 38px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+.splash-subtitle {
+  font-size: 15px;
+  color: #64748b;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+.splash-info {
+  background: linear-gradient(135deg, #eef2ff, #fce7f3);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+.splash-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 0;
+}
+.splash-row + .splash-row { border-top: 1px dashed rgba(0,0,0,0.1); }
+.splash-row .emoji { font-size: 28px; }
+.splash-row .label { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.splash-row .value { font-size: 16px; color: #1e293b; font-weight: 800; }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 24px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+.btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.15); }
+.btn-secondary { background: white; color: #6366f1; border: 3px solid #e0e7ff; }
+.btn-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.btn-pink { background: linear-gradient(135deg, #ec4899, #f43f5e); color: white; }
+.btn-amber { background: linear-gradient(135deg, #f59e0b, #f97316); color: white; }
+.btn-block { width: 100%; }
+.btn-lg { padding: 18px 32px; font-size: 17px; }
+.btn-sm { padding: 10px 16px; font-size: 13px; }
+
+/* ===== Header ===== */
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+}
+.header-title { font-size: 19px; font-weight: 800; color: #1e293b; }
+.header-sub { font-size: 11px; color: #64748b; font-weight: 600; }
+.header-right { display: flex; gap: 8px; align-items: center; }
+.xp-badge {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex; align-items: center; gap: 5px;
+  box-shadow: 0 3px 10px rgba(245,158,11,0.3);
+}
+.level-badge {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: white;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(139,92,246,0.3);
+}
+.back-btn {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: white;
+  border: 2px solid #e0e7ff;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.back-btn:hover { background: #eef2ff; }
+
+/* ===== Home Screen ===== */
+.welcome-banner {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+  border-radius: 24px;
+  padding: 26px;
+  color: white;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.welcome-banner::after {
+  content: '🎓'; position: absolute;
+  right: 20px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 90px;
+  opacity: 0.25;
+}
+.welcome-banner h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; position: relative; }
+.welcome-banner p { font-size: 14px; opacity: 0.95; position: relative; max-width: 70%; }
+
+.section-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title .emoji { font-size: 26px; }
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.class-card {
+  background: white;
+  border-radius: 20px;
+  padding: 22px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 3px solid transparent;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+.class-card:hover { transform: translateY(-4px); border-color: #c7d2fe; }
+.class-card.selected { border-color: #6366f1; background: linear-gradient(135deg, #eef2ff, #faf5ff); }
+.class-emoji { font-size: 44px; margin-bottom: 8px; display: block; }
+.class-name { font-size: 16px; font-weight: 800; color: #1e293b; }
+.class-desc { font-size: 11px; color: #64748b; font-weight: 600; margin-top: 3px; }
+
+/* ===== Subject Screen ===== */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.subject-card {
+  background: white;
+  border-radius: 24px;
+  padding: 22px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+}
+.subject-card:hover { transform: translateY(-4px) scale(1.02); }
+.subject-card .bg-emoji {
+  position: absolute;
+  right: -10px; bottom: -10px;
+  font-size: 90px;
+  opacity: 0.12;
+}
+.subject-emoji { font-size: 52px; margin-bottom: 10px; display: block; position: relative; }
+.subject-name { font-size: 17px; font-weight: 800; color: #1e293b; margin-bottom: 4px; position: relative; }
+.subject-desc { font-size: 12px; color: #64748b; font-weight: 600; position: relative; }
+.subject-card.bindo { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+.subject-card.mtk { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+.subject-card.ipas { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+.subject-card.jawa { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+.subject-card.pp { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+
+/* ===== Materi Screen ===== */
+.materi-card {
+  background: white;
+  border-radius: 24px;
+  padding: 26px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.materi-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 2px dashed #e2e8f0;
+}
+.materi-icon {
+  width: 68px; height: 68px;
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px;
+  flex-shrink: 0;
+}
+.materi-icon.bindo { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+.materi-icon.mtk { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+.materi-icon.ipas { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+.materi-icon.jawa { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+.materi-icon.pp { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+.materi-title { font-size: 22px; font-weight: 800; color: #1e293b; margin-bottom: 3px; }
+.materi-subtitle { font-size: 13px; color: #64748b; font-weight: 600; }
+
+.materi-content {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #334155;
+}
+.materi-content p { margin-bottom: 12px; }
+.materi-content strong { color: #6366f1; }
+.materi-content h4 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 16px 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.example-box {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-left: 5px solid #f59e0b;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.example-box .label {
+  font-weight: 800;
+  color: #92400e;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.info-box {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  border-left: 5px solid #3b82f6;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.info-box .label {
+  font-weight: 800;
+  color: #1e40af;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.tip-box {
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  border-left: 5px solid #10b981;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.tip-box .label {
+  font-weight: 800;
+  color: #065f46;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.warning-box {
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  border-left: 5px solid #ef4444;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.warning-box .label {
+  font-weight: 800;
+  color: #991b1b;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.illustration {
+  text-align: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #faf5ff, #fce7f3);
+  border-radius: 18px;
+  margin: 18px 0;
+}
+.illustration .big-emoji {
+  font-size: 72px;
+  display: inline-block;
+  animation: float 3s ease-in-out infinite;
+}
+.illustration .caption {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+/* Aksara Jawa display */
+.aksara-display {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.aksara-item {
+  background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+  border: 2px solid #f9a8d4;
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  transition: all 0.2s;
+}
+.aksara-item:hover { transform: scale(1.05); }
+.aksara-char {
+  font-size: 28px;
+  font-weight: 800;
+  color: #9d174d;
+  line-height: 1;
+}
+.aksara-latin {
+  font-size: 11px;
+  font-weight: 700;
+  color: #831843;
+  margin-top: 4px;
+}
+
+.materi-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ===== Quiz Screen ===== */
+.quiz-progress {
+  background: white;
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+.progress-info {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.progress-info .num { color: #6366f1; }
+.progress-bar {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #3b82f6, #8b5cf6);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.quiz-card {
+  background: white;
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.quiz-number {
+  display: inline-block;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.quiz-question {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+.quiz-illustration {
+  text-align: center;
+  font-size: 52px;
+  margin-bottom: 14px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.options {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.option {
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: left;
+  font-family: inherit;
+  width: 100%;
+}
+.option:hover:not(:disabled) { border-color: #c7d2fe; background: #eef2ff; transform: translateX(4px); }
+.option .letter {
+  width: 34px; height: 34px;
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  color: #6366f1;
+  flex-shrink: 0;
+}
+.option.selected { border-color: #6366f1; background: #eef2ff; }
+.option.selected .letter { background: #6366f1; color: white; border-color: #6366f1; }
+.option.correct { border-color: #10b981; background: #d1fae5; animation: pop 0.4s; }
+.option.correct .letter { background: #10b981; color: white; border-color: #10b981; }
+.option.wrong { border-color: #ef4444; background: #fee2e2; animation: shake 0.4s; }
+.option.wrong .letter { background: #ef4444; color: white; border-color: #ef4444; }
+.option:disabled { cursor: default; }
+
+.feedback {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  display: none;
+  animation: fadeIn 0.3s;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-left: 5px solid #10b981; color: #065f46; }
+.feedback.wrong { background: linear-gradient(135deg, #fee2e2, #fecaca); border-left: 5px solid #ef4444; color: #991b1b; }
+.feedback .title { font-weight: 800; font-size: 15px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+
+.quiz-nav {
+  display: flex; gap: 10px;
+  margin-top: 16px;
+}
+.quiz-nav .btn { flex: 1; }
+
+/* ===== Result Screen ===== */
+.result-card {
+  background: white;
+  border-radius: 28px;
+  padding: 34px 24px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.result-emoji {
+  font-size: 84px;
+  margin-bottom: 14px;
+  display: inline-block;
+  animation: bounce 2s ease-in-out infinite;
+}
+.result-title {
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.result-subtitle { font-size: 14px; color: #64748b; font-weight: 600; margin-bottom: 22px; }
+.result-score {
+  display: inline-block;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  padding: 18px 36px;
+  border-radius: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 6px 20px rgba(245,158,11,0.3);
+}
+.result-score .big { font-size: 44px; font-weight: 800; line-height: 1; }
+.result-score .label { font-size: 12px; font-weight: 700; margin-top: 4px; }
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.result-stat {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 14px;
+}
+.result-stat .num { font-size: 24px; font-weight: 800; }
+.result-stat .lbl { font-size: 11px; color: #64748b; font-weight: 700; }
+.result-stat.correct .num { color: #10b981; }
+.result-stat.wrong .num { color: #ef4444; }
+.result-stat.xp .num { color: #f59e0b; }
+
+.review-card {
+  background: white;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  border-left: 5px solid;
+}
+.review-card.correct { border-left-color: #10b981; }
+.review-card.wrong { border-left-color: #ef4444; }
+.review-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.review-qnum { font-size: 12px; font-weight: 800; color: #6366f1; }
+.review-status { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
+.review-status.correct { background: #d1fae5; color: #065f46; }
+.review-status.wrong { background: #fee2e2; color: #991b1b; }
+.review-question { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #1e293b; line-height: 1.5; }
+.review-answers { font-size: 13px; line-height: 1.7; }
+.review-answers .user { color: #ef4444; text-decoration: line-through; }
+.review-answers .correct-ans { color: #10b981; font-weight: 700; }
+.review-explanation {
+  margin-top: 10px;
+  padding: 12px;
+  background: #fef3c7;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #78350f;
+  line-height: 1.6;
+}
+
+/* ===== Achievement ===== */
+.achievement-popup {
+  position: fixed;
+  top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-200px);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+  padding: 18px 26px;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(245,158,11,0.5);
+  z-index: 1000;
+  display: flex; align-items: center; gap: 14px;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 90%;
+}
+.achievement-popup.show { transform: translateX(-50%) translateY(0); }
+.achievement-popup .emoji { font-size: 40px; animation: bounce 1s ease-in-out infinite; }
+.achievement-popup .text { font-size: 15px; font-weight: 800; }
+.achievement-popup .sub { font-size: 11px; opacity: 0.9; font-weight: 600; }
+
+.confetti {
+  position: fixed;
+  width: 10px; height: 10px;
+  pointer-events: none;
+  z-index: 999;
+  animation: confetti-fall linear forwards;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.badge-item {
+  background: white;
+  border-radius: 16px;
+  padding: 16px 8px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  position: relative;
+}
+.badge-item.locked { opacity: 0.4; filter: grayscale(1); }
+.badge-item .emoji { font-size: 40px; display: block; margin-bottom: 4px; }
+.badge-item .name { font-size: 11px; font-weight: 800; color: #1e293b; }
+.badge-item .req { font-size: 9px; color: #64748b; font-weight: 600; margin-top: 2px; }
+.badge-item.earned { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+.badge-item.earned::after {
+  content: '✓'; position: absolute;
+  top: 4px; right: 6px;
+  background: #10b981; color: white;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .screen { padding: 14px; }
+  .class-grid { gap: 8px; }
+  .class-card { padding: 16px 8px; }
+  .class-emoji { font-size: 36px; }
+  .class-name { font-size: 13px; }
+  .subject-grid { gap: 10px; }
+  .subject-card { padding: 18px; }
+  .subject-emoji { font-size: 44px; }
+  .subject-name { font-size: 15px; }
+  .splash-title { font-size: 30px; }
+  .splash-emoji { font-size: 68px; }
+  .materi-actions { grid-template-columns: 1fr; }
+  .result-stats { gap: 6px; }
+  .result-stat { padding: 10px 6px; }
+  .result-stat .num { font-size: 20px; }
+  .badges-grid { grid-template-columns: repeat(3, 1fr); }
+  .header-title { font-size: 16px; }
+  .btn { font-size: 14px; padding: 12px 18px; }
+  .btn-lg { font-size: 15px; padding: 14px 22px; }
+  .welcome-banner h2 { font-size: 20px; }
+  .welcome-banner p { font-size: 13px; }
+  .materi-title { font-size: 19px; }
+  .materi-icon { width: 56px; height: 56px; font-size: 30px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH SCREEN ============ -->
+<div class="screen active" id="screen-splash">
+  <div class="splash">
+    <div class="splash-card">
+      <div class="splash-emoji">🎓</div>
+      <h1 class="splash-title">SMP Pintar</h1>
+      <p class="splash-subtitle">Belajar Seru untuk Siswa SMP Kelas 7-9 🚀</p>
+      <div class="splash-info">
+        <div class="splash-row">
+          <div class="emoji">👨‍🏫</div>
+          <div>
+            <div class="label">Nama Guru</div>
+            <div class="value">Bapak Ono</div>
+          </div>
+        </div>
+        <div class="splash-row">
+          <div class="emoji">🏫</div>
+          <div>
+            <div class="label">Nama Sekolah</div>
+            <div class="value">Mentari Senja</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="goToHome()">
+        🚀 Mulai Belajar!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HOME SCREEN ============ -->
+<div class="screen" id="screen-home">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-logo">🎓</div>
+        <div>
+          <div class="header-title">SMP Pintar</div>
+          <div class="header-sub">Mentari Senja • Bapak Ono</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="level-badge">🎯 Lv <span id="homeLevel">1</span></div>
+        <div class="xp-badge">⭐ <span id="homeXP">0</span></div>
+      </div>
+    </div>
+
+    <div class="welcome-banner">
+      <h2>Halo, Pelajar Hebat! 👋</h2>
+      <p>Pilih kelasmu dulu ya, lalu pilih mata pelajaran yang ingin dipelajari!</p>
+    </div>
+
+    <div class="section-title"><span class="emoji">🎒</span> Pilih Kelas</div>
+    <div class="class-grid" id="classGrid"></div>
+
+    <button class="btn btn-primary btn-block btn-lg" id="btnLanjut" onclick="goToSubjects()" disabled style="opacity:0.5">
+      Lanjut Pilih Mapel →
+    </button>
+
+    <div style="margin-top:24px">
+      <div class="section-title"><span class="emoji">🏆</span> Penghargaan Saya</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SUBJECT SCREEN ============ -->
+<div class="screen" id="screen-subjects">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" onclick="goToHome()">←</button>
+        <div>
+          <div class="header-title">Mata Pelajaran</div>
+          <div class="header-sub" id="subjClass">Kelas 7</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="xp-badge">⭐ <span id="subjXP">0</span></div>
+      </div>
+    </div>
+
+    <div class="section-title"><span class="emoji">📚</span> Pilih Mata Pelajaran</div>
+    <div class="subject-grid">
+      <div class="subject-card bindo" onclick="startMateri('bindo')">
+        <span class="bg-emoji">📝</span>
+        <span class="subject-emoji">📝</span>
+        <div class="subject-name">Bahasa Indonesia</div>
+        <div class="subject-desc">Teks eksposisi, prosedur, persuasi</div>
+      </div>
+      <div class="subject-card mtk" onclick="startMateri('mtk')">
+        <span class="bg-emoji">🔢</span>
+        <span class="subject-emoji">🔢</span>
+        <div class="subject-name">Matematika</div>
+        <div class="subject-desc">Aljabar, geometri, statistika</div>
+      </div>
+      <div class="subject-card ipas" onclick="startMateri('ipas')">
+        <span class="bg-emoji">🌱</span>
+        <span class="subject-emoji">🌱</span>
+        <div class="subject-name">IPAS</div>
+        <div class="subject-desc">Sistem organ, ekosistem, energi</div>
+      </div>
+      <div class="subject-card jawa" onclick="startMateri('jawa')">
+        <span class="bg-emoji">ꦗ</span>
+        <span class="subject-emoji">🏺</span>
+        <div class="subject-name">Bahasa Jawa</div>
+        <div class="subject-desc">Aksara, tembang, unggah-ungguh</div>
+      </div>
+      <div class="subject-card pp" onclick="startMateri('pp')">
+        <span class="bg-emoji">🇮🇩</span>
+        <span class="subject-emoji">🇮🇩</span>
+        <div class="subject-name">Pendidikan Pancasila</div>
+        <div class="subject-desc">Nilai Pancasila, UUD, demokrasi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MATERI SCREEN ============ -->
+<div class="screen" id="screen-materi">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" onclick="goToSubjects()">←</button>
+        <div>
+          <div class="header-title" id="materiTitle">Materi</div>
+          <div class="header-sub" id="materiSub">Kelas 7</div>
+        </div>
+      </div>
+    </div>
+    <div id="materiContent"></div>
+  </div>
+</div>
+
+<!-- ============ QUIZ SCREEN ============ -->
+<div class="screen" id="screen-quiz">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" onclick="confirmQuitQuiz()">←</button>
+        <div>
+          <div class="header-title">Kuis</div>
+          <div class="header-sub" id="quizSubject">Bahasa Indonesia</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="xp-badge">⭐ <span id="quizXP">0</span></div>
+      </div>
+    </div>
+    <div class="quiz-progress">
+      <div class="progress-info">
+        <span>Soal <span class="num" id="qNum">1</span> dari <span id="qTotal">10</span></span>
+        <span>Benar: <span class="num" id="qCorrect">0</span></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:10%"></div>
+      </div>
+    </div>
+    <div id="quizContent"></div>
+  </div>
+</div>
+
+<!-- ============ RESULT SCREEN ============ -->
+<div class="screen" id="screen-result">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-logo">🏆</div>
+        <div>
+          <div class="header-title">Hasil Kuis</div>
+          <div class="header-sub" id="resultSubject">Bahasa Indonesia</div>
+        </div>
+      </div>
+    </div>
+    <div id="resultContent"></div>
+  </div>
+</div>
+
+<!-- Achievement Popup -->
+<div class="achievement-popup" id="achievementPopup">
+  <div class="emoji" id="achEmoji">🏆</div>
+  <div>
+    <div class="text" id="achText">Penghargaan Baru!</div>
+    <div class="sub" id="achSub">Selamat!</div>
+  </div>
+</div>
+
+<script>
+// ============ KONFIGURASI IDENTITAS ============
+const CONFIG = {
+  guru: 'Bapak Ono',
+  sekolah: 'Mentari Senja'
+};
+
+// ============ STATE ============
+let state = {
+  selectedClass: null,
+  currentSubject: null,
+  currentQuiz: null,
+  currentQuestion: 0,
+  score: 0,
+  answers: [],
+  xp: parseInt(localStorage.getItem('smp_xp') || '0'),
+  earnedBadges: JSON.parse(localStorage.getItem('smp_badges') || '[]'),
+  quizAnswered: false
+};
+
+// ============ DATA KELAS ============
+const CLASSES = [
+  { id: 7, emoji: '🌟', name: 'Kelas 7', desc: 'Permulaan SMP' },
+  { id: 8, emoji: '🚀', name: 'Kelas 8', desc: 'Menengah' },
+  { id: 9, emoji: '🏆', name: 'Kelas 9', desc: 'Persiapan Ujian' }
+];
+
+// ============ BADGES ============
+const BADGES = [
+  { id: 'first_quiz', emoji: '🎯', name: 'Pemula', req: 'Selesaikan 1 kuis', check: s => s.totalQuizzes >= 1 },
+  { id: 'five_quizzes', emoji: '🔥', name: 'Rajin', req: 'Selesaikan 5 kuis', check: s => s.totalQuizzes >= 5 },
+  { id: 'ten_quizzes', emoji: '💎', name: 'Tekun', req: 'Selesaikan 10 kuis', check: s => s.totalQuizzes >= 10 },
+  { id: 'perfect', emoji: '💯', name: 'Sempurna', req: 'Nilai 100', check: s => s.perfectScores >= 1 },
+  { id: 'xp_100', emoji: '⭐', name: 'Bintang', req: '100 XP', check: s => s.xp >= 100 },
+  { id: 'xp_500', emoji: '🌟', name: 'Super', req: '500 XP', check: s => s.xp >= 500 },
+  { id: 'all_subjects', emoji: '🎓', name: 'Cerdas', req: 'Coba semua mapel', check: s => s.subjectsTried && s.subjectsTried.length >= 5 },
+  { id: 'level5', emoji: '👑', name: 'Juara', req: 'Level 5', check: s => Math.floor(s.xp / 100) + 1 >= 5 },
+  { id: 'master', emoji: '🏅', name: 'Master', req: '1000 XP', check: s => s.xp >= 1000 }
+];
+
+// ============ LEVEL SYSTEM ============
+function getLevel(xp) {
+  return Math.floor(xp / 100) + 1;
+}
+
+// ============ DATA MATERI SMP ============
+function getLevelByClass(kelas) {
+  if (kelas === 7) return 'kelas7';
+  if (kelas === 8) return 'kelas8';
+  return 'kelas9';
+}
+
+// ----- BAHASA INDONESIA -----
+const MATERI_BINDO = {
+  kelas7: {
+    title: 'Teks Eksposisi',
+    subtitle: 'Menyampaikan pendapat secara logis',
+    icon: '📝',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">📰</div>
+        <div class="caption">Teks eksposisi menyampaikan gagasan secara jelas</div>
+      </div>
+      <p><strong>Teks eksposisi</strong> adalah teks yang berisi pendapat atau gagasan penulis tentang suatu topik yang bertujuan untuk meyakinkan pembaca.</p>
+      
+      <h4>📋 Struktur Teks Eksposisi</h4>
+      <div class="info-box">
+        <div class="label">📘 3 Bagian Penting</div>
+        <strong>1. Tesis (Pernyataan Pendapat)</strong> — gagasan utama penulis<br>
+        <strong>2. Argumentasi</strong> — alasan dan bukti pendukung<br>
+        <strong>3. Penegasan Ulang</strong> — kesimpulan yang memperkuat tesis
+      </div>
+      
+      <div class="example-box">
+        <div class="label">💡 Contoh Singkat</div>
+        <strong>Tesis:</strong> Membaca buku sangat bermanfaat bagi pelajar.<br>
+        <strong>Argumentasi:</strong> Membaca menambah wawasan, melatih konsentrasi, dan memperkaya kosakata.<br>
+        <strong>Penegasan Ulang:</strong> Oleh karena itu, pelajar harus membiasakan diri membaca setiap hari.
+      </div>
+      
+      <h4>🎯 Ciri-Ciri Teks Eksposisi</h4>
+      <div class="tip-box">
+        <div class="label">✨ Ciri Utama</div>
+        • Bersifat <strong>informatif</strong> dan <strong>meyakinkan</strong><br>
+        • Menggunakan <strong>fakta</strong> dan <strong>data</strong> sebagai bukti<br>
+        • Bersifat <strong>objektif</strong> dan <strong>netral</strong><br>
+        • Menggunakan bahasa yang <strong>baku</strong> dan <strong>jelas</strong>
+      </div>
+      
+      <h4>📝 Kaidah Kebahasaan</h4>
+      <div class="info-box">
+        <div class="label">🔤 Unsur Kebahasaan</div>
+        • <strong>Pronomina</strong> — kata ganti (saya, kita, mereka)<br>
+        • <strong>Kata penghubung</strong> — oleh karena itu, dengan demikian, selain itu<br>
+        • <strong>Kata persuasif</strong> — sebaiknya, hendaknya, perlu<br>
+        • <strong>Kata teknis/istilah</strong> — sesuai topik yang dibahas
+      </div>
+    `
+  },
+  kelas8: {
+    title: 'Teks Prosedur',
+    subtitle: 'Langkah-langkah melakukan sesuatu',
+    icon: '📝',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">📋</div>
+        <div class="caption">Teks prosedur menjelaskan langkah demi langkah</div>
+      </div>
+      <p><strong>Teks prosedur</strong> adalah teks yang menjelaskan cara melakukan sesuatu melalui langkah-langkah yang sistematis.</p>
+      
+      <h4>📋 Struktur Teks Prosedur</h4>
+      <div class="info-box">
+        <div class="label">📘 Bagian-Bagian</div>
+        <strong>1. Tujuan</strong> — hasil akhir yang ingin dicapai<br>
+        <strong>2. Material/Alat dan Bahan</strong> — apa saja yang dibutuhkan<br>
+        <strong>3. Langkah-langkah</strong> — urutan kegiatan secara sistematis<br>
+        <strong>4. Penutup</strong> — ucapan selamat atau tips tambahan
+      </div>
+      
+      <h4>🎯 Jenis-Jenis Teks Prosedur</h4>
+      <div class="example-box">
+        <div class="label">💡 Tiga Jenis Utama</div>
+        <strong>1. Prosedur Sederhana:</strong> hanya 2-3 langkah (cara menyalakan lampu)<br>
+        <strong>2. Prosedur Kompleks:</strong> banyak langkah berjenjang (cara membuat KTP)<br>
+        <strong>3. Prosedur Protokol:</strong> langkah fleksibel, tidak harus berurutan (resep masakan)
+      </div>
+      
+      <h4>📝 Kaidah Kebahasaan</h4>
+      <div class="tip-box">
+        <div class="label">✨ Unsur Penting</div>
+        • Menggunakan <strong>kata kerja imperatif</strong> (perintah): potong, aduk, masukkan<br>
+        • Menggunakan <strong>kata kerja material</strong>: memotong, merebus<br>
+        • Menggunakan <strong>konjungsi temporal</strong>: kemudian, lalu, setelah itu<br>
+        • Menggunakan <strong>bilangan urutan</strong>: pertama, kedua, ketiga<br>
+        • Kalimat <strong>deklaratif</strong> dan <strong>interogatif</strong>
+      </div>
+      
+      <div class="warning-box">
+        <div class="label">⚠️ Perhatikan!</div>
+        Langkah-langkah harus ditulis secara <strong>urut dan sistematis</strong> agar pembaca dapat mengikuti dengan benar.
+      </div>
+    `
+  },
+  kelas9: {
+    title: 'Teks Persuasi',
+    subtitle: 'Mengajak pembaca untuk bertindak',
+    icon: '📝',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">📢</div>
+        <div class="caption">Persuasi bertujuan mengajak atau memengaruhi</div>
+      </div>
+      <p><strong>Teks persuasi</strong> adalah teks yang bertujuan untuk <strong>mengajak, membujuk, atau memengaruhi</strong> pembaca agar melakukan sesuatu.</p>
+      
+      <h4>📋 Struktur Teks Persuasi</h4>
+      <div class="info-box">
+        <div class="label">📘 4 Bagian Penting</div>
+        <strong>1. Pengenalan Isu</strong> — memperkenalkan masalah<br>
+        <strong>2. Rangkaian Argumen</strong> — pendapat dan fakta pendukung<br>
+        <strong>3. Pernyataan Ajakan</strong> — ajakan atau bujukan<br>
+        <strong>4. Penegasan Ulang</strong> — penguatan ajakan
+      </div>
+      
+      <h4>🎯 Teknik Persuasi</h4>
+      <div class="example-box">
+        <div class="label">💡 Cara Memengaruhi Pembaca</div>
+        • Menggunakan <strong>data dan fakta</strong> yang meyakinkan<br>
+        • Menggunakan <strong>gambar ilustrasi</strong> yang menarik<br>
+        • Menghindari <strong>konflik</strong> untuk menjaga netralitas<br>
+        • Menggunakan kata-kata <strong>persuasif</strong>: mari, ayo, hendaknya
+      </div>
+      
+      <h4>📝 Kaidah Kebahasaan</h4>
+      <div class="tip-box">
+        <div class="label">✨ Unsur Kebahasaan</div>
+        • <strong>Kata kerja imperatif:</strong> hindarilah, marilah, perhatikanlah<br>
+        • <strong>Kata kerja motivasional:</strong> sebaiknya, perlu, harus<br>
+        • <strong>Kata penghubung argumentatif:</strong> karena, sebab, oleh karena itu<br>
+        • <strong>Kata benda dan kata sifat</strong> sesuai topik<br>
+        • Menggunakan <strong>orang pertama jamak</strong>: kita, kami
+      </div>
+      
+      <div class="info-box">
+        <div class="label">📌 Perbedaan dengan Teks Lain</div>
+        • <strong>Eksposisi:</strong> memaparkan informasi<br>
+        • <strong>Argumentasi:</strong> membuktikan pendapat<br>
+        • <strong>Persuasi:</strong> mengajak/memengaruhi bertindak
+      </div>
+    `
+  }
+};
+
+const QUIZ_BINDO = {
+  kelas7: [
+    { q: 'Teks yang berisi pendapat penulis untuk meyakinkan pembaca disebut...', opts: ['Teks Narasi', 'Teks Eksposisi', 'Teks Deskripsi', 'Teks Prosedur'], ans: 1, exp: 'Teks eksposisi berisi pendapat/gagasan penulis untuk meyakinkan pembaca.' },
+    { q: 'Bagian pertama dalam struktur teks eksposisi adalah...', opts: ['Argumentasi', 'Penegasan Ulang', 'Tesis', 'Kesimpulan'], ans: 2, exp: 'Struktur teks eksposisi: Tesis → Argumentasi → Penegasan Ulang.' },
+    { q: 'Berikut yang BUKAN ciri teks eksposisi adalah...', opts: ['Bersifat informatif', 'Menggunakan fakta', 'Bersifat fiksi', 'Bahasa baku'], ans: 2, exp: 'Teks eksposisi bersifat faktual, bukan fiksi.' },
+    { q: 'Kata "oleh karena itu" termasuk jenis kata...', opts: ['Kata benda', 'Kata kerja', 'Kata penghubung', 'Kata sifat'], ans: 2, exp: '"Oleh karena itu" adalah konjungsi/kata penghubung argumentatif.' },
+    { q: 'Gagasan utama penulis dalam teks eksposisi disebut...', opts: ['Argumentasi', 'Tesis', 'Penegasan', 'Kesimpulan'], ans: 1, exp: 'Tesis adalah pernyataan pendapat/gagasan utama penulis.' },
+    { q: 'Teks eksposisi bertujuan untuk...', opts: ['Menghibur pembaca', 'Meyakinkan pembaca', 'Menggambarkan objek', 'Menceritakan kisah'], ans: 1, exp: 'Tujuan eksposisi adalah meyakinkan pembaca tentang pendapat penulis.' },
+    { q: 'Bagian yang berisi alasan dan bukti pendukung disebut...', opts: ['Tesis', 'Argumentasi', 'Penegasan Ulang', 'Orientasi'], ans: 1, exp: 'Argumentasi berisi alasan dan bukti yang mendukung tesis.' },
+    { q: 'Kata "sebaiknya" dalam teks eksposisi termasuk kata...', opts: ['Kata benda', 'Kata persuasif', 'Kata sifat', 'Kata kerja'], ans: 1, exp: '"Sebaiknya" adalah kata persuasif yang memberi saran.' },
+    { q: 'Manakah yang merupakan contoh kalimat tesis?', opts: ['Membaca bermanfaat bagi pelajar', 'Pertama, siapkan buku', 'Kemudian, aduk rata', 'Indah sekali pemandangan itu'], ans: 0, exp: '"Membaca bermanfaat bagi pelajar" adalah pernyataan pendapat (tesis).' },
+    { q: 'Bagian akhir teks eksposisi berisi...', opts: ['Pengenalan isu', 'Argumentasi baru', 'Penegasan ulang', 'Orientasi'], ans: 2, exp: 'Bagian akhir adalah penegasan ulang yang memperkuat tesis.' }
+  ],
+  kelas8: [
+    { q: 'Teks yang menjelaskan langkah-langkah melakukan sesuatu disebut...', opts: ['Teks Eksposisi', 'Teks Prosedur', 'Teks Narasi', 'Teks Deskripsi'], ans: 1, exp: 'Teks prosedur menjelaskan langkah-langkah melakukan sesuatu.' },
+    { q: 'Bagian teks prosedur yang berisi alat dan bahan adalah...', opts: ['Tujuan', 'Material', 'Langkah-langkah', 'Penutup'], ans: 1, exp: 'Material berisi daftar alat dan bahan yang dibutuhkan.' },
+    { q: 'Kata "potong", "aduk", "masukkan" termasuk kata kerja...', opts: ['Material', 'Imperatif', 'Mental', 'Tingkah laku'], ans: 1, exp: 'Kata-kata tersebut adalah kata kerja imperatif (perintah).' },
+    { q: 'Konjungsi temporal yang sering digunakan dalam teks prosedur adalah...', opts: ['Karena', 'Tetapi', 'Kemudian', 'Agar'], ans: 2, exp: '"Kemudian" adalah konjungsi temporal yang menunjukkan urutan waktu.' },
+    { q: 'Prosedur yang hanya memiliki 2-3 langkah disebut prosedur...', opts: ['Kompleks', 'Sederhana', 'Protokol', 'Berjenjang'], ans: 1, exp: 'Prosedur sederhana hanya memiliki 2-3 langkah.' },
+    { q: 'Manakah yang merupakan contoh teks prosedur?', opts: ['Cerita rakyat', 'Resep masakan', 'Puisi', 'Berita'], ans: 1, exp: 'Resep masakan adalah contoh teks prosedur.' },
+    { q: 'Urutan struktur teks prosedur yang benar adalah...', opts: ['Langkah-Tujuan-Material', 'Tujuan-Material-Langkah', 'Material-Tujuan-Langkah', 'Langkah-Material-Tujuan'], ans: 1, exp: 'Urutan yang benar: Tujuan → Material → Langkah-langkah.' },
+    { q: 'Kata "pertama, kedua, ketiga" dalam teks prosedur termasuk...', opts: ['Kata sifat', 'Bilangan urutan', 'Kata kerja', 'Kata benda'], ans: 1, exp: 'Kata-kata tersebut adalah bilangan urutan.' },
+    { q: 'Prosedur yang langkahnya boleh tidak berurutan disebut...', opts: ['Sederhana', 'Kompleks', 'Protokol', 'Berjenjang'], ans: 2, exp: 'Prosedur protokol langkahnya fleksibel, tidak harus berurutan.' },
+    { q: 'Tujuan teks prosedur adalah...', opts: ['Menghibur pembaca', 'Menjelaskan langkah melakukan sesuatu', 'Meyakinkan pembaca', 'Menceritakan pengalaman'], ans: 1, exp: 'Tujuan teks prosedur adalah menjelaskan langkah-langkah melakukan sesuatu.' }
+  ],
+  kelas9: [
+    { q: 'Teks yang bertujuan mengajak pembaca untuk bertindak disebut...', opts: ['Teks Eksposisi', 'Teks Persuasi', 'Teks Narasi', 'Teks Deskripsi'], ans: 1, exp: 'Teks persuasi bertujuan mengajak/memengaruhi pembaca.' },
+    { q: 'Bagian teks persuasi yang berisi ajakan disebut...', opts: ['Pengenalan Isu', 'Rangkaian Argumen', 'Pernyataan Ajakan', 'Penegasan Ulang'], ans: 2, exp: 'Pernyataan ajakan berisi bujukan kepada pembaca.' },
+    { q: 'Kata "marilah", "ayo", "hendaknya" termasuk kata...', opts: ['Kata benda', 'Kata persuasif', 'Kata sifat', 'Kata keterangan'], ans: 1, exp: 'Kata-kata tersebut adalah kata persuasif/motivasional.' },
+    { q: 'Perbedaan utama persuasi dan eksposisi adalah...', opts: ['Persuasi mengajak, eksposisi memaparkan', 'Persuasi fiksi, eksposisi fakta', 'Persuasi panjang, eksposisi pendek', 'Tidak ada perbedaan'], ans: 0, exp: 'Persuasi mengajak bertindak, eksposisi memaparkan informasi.' },
+    { q: 'Teknik persuasi yang efektif adalah...', opts: ['Menggunakan data dan fakta', 'Menggunakan bahasa gaul', 'Menggunakan kalimat panjang', 'Menggunakan banyak gambar'], ans: 0, exp: 'Data dan fakta membuat persuasi lebih meyakinkan.' },
+    { q: 'Manakah kalimat persuasi?', opts: ['Matahari terbit di timur', 'Marilah kita jaga kebersihan lingkungan!', 'Kemarin saya pergi ke pasar', 'Buku itu sangat tebal'], ans: 1, exp: '"Marilah kita jaga kebersihan" adalah kalimat ajakan (persuasi).' },
+    { q: 'Struktur teks persuasi yang benar adalah...', opts: ['Tesis-Argumentasi-Penegasan', 'Pengenalan Isu-Argumen-Ajakan-Penegasan', 'Orientasi-Komplikasi-Resolusi', 'Tujuan-Material-Langkah'], ans: 1, exp: 'Struktur persuasi: Pengenalan Isu → Argumen → Ajakan → Penegasan.' },
+    { q: 'Kata "kita" dalam teks persuasi termasuk pronomina...', opts: ['Orang pertama tunggal', 'Orang pertama jamak', 'Orang kedua', 'Orang ketiga'], ans: 1, exp: '"Kita" adalah pronomina orang pertama jamak.' },
+    { q: 'Teks persuasi sering digunakan dalam...', opts: ['Novel', 'Iklan dan kampanye', 'Cerpen', 'Puisi'], ans: 1, exp: 'Teks persuasi banyak digunakan dalam iklan dan kampanye.' },
+    { q: 'Tujuan bagian penegasan ulang dalam persuasi adalah...', opts: ['Memperkenalkan isu baru', 'Memperkuat ajakan', 'Menyajikan data', 'Menceritakan pengalaman'], ans: 1, exp: 'Penegasan ulang bertujuan memperkuat ajakan agar pembaca terpengaruh.' }
+  ]
+};
+
+// ----- MATEMATIKA -----
+const MATERI_MTK = {
+  kelas7: {
+    title: 'Bilangan Bulat & Operasinya',
+    subtitle: 'Memahami bilangan positif, negatif, dan nol',
+    icon: '🔢',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">🧮</div>
+        <div class="caption">Bilangan bulat mencakup positif, negatif, dan nol</div>
+      </div>
+      <p><strong>Bilangan bulat</strong> adalah himpunan bilangan yang terdiri dari bilangan bulat negatif, nol, dan bilangan bulat positif.</p>
+      
+      <h4>📊 Himpunan Bilangan Bulat</h4>
+      <div class="info-box">
+        <div class="label">📘 Definisi</div>
+        Bilangan bulat = {..., -3, -2, -1, <strong>0</strong>, 1, 2, 3, ...}<br><br>
+        • <strong>Bilangan bulat negatif:</strong> ..., -3, -2, -1<br>
+        • <strong>Nol:</strong> 0<br>
+        • <strong>Bilangan bulat positif (bilangan asli):</strong> 1, 2, 3, ...
+      </div>
+      
+      <h4>➕ Operasi Penjumlahan</h4>
+      <div class="example-box">
+        <div class="label">💡 Aturan Penjumlahan</div>
+        • Positif + Positif = <strong>Positif</strong> → 5 + 3 = 8<br>
+        • Negatif + Negatif = <strong>Negatif</strong> → -5 + (-3) = -8<br>
+        • Positif + Negatif = <strong>ikuti tanda yang lebih besar</strong> → 5 + (-3) = 2
+      </div>
+      
+      <h4>✖️ Operasi Perkalian</h4>
+      <div class="info-box">
+        <div class="label">📘 Aturan Tanda</div>
+        • (+) × (+) = <strong>(+)</strong> → 3 × 4 = 12<br>
+        • (-) × (-) = <strong>(+)</strong> → -3 × -4 = 12<br>
+        • (+) × (-) = <strong>(-)</strong> → 3 × -4 = -12<br>
+        • (-) × (+) = <strong>(-)</strong> → -3 × 4 = -12
+      </div>
+      
+      <h4>🎯 Sifat-Sifat Operasi</h4>
+      <div class="tip-box">
+        <div class="label">✨ Sifat Penting</div>
+        • <strong>Komutatif:</strong> a + b = b + a; a × b = b × a<br>
+        • <strong>Asosiatif:</strong> (a + b) + c = a + (b + c)<br>
+        • <strong>Distributif:</strong> a × (b + c) = (a × b) + (a × c)<br>
+        • <strong>Identitas:</strong> a + 0 = a; a × 1 = a
+      </div>
+    `
+  },
+  kelas8: {
+    title: 'Persamaan Linear Satu Variabel',
+    subtitle: 'Menyelesaikan persamaan dengan satu variabel',
+    icon: '🔢',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">⚖️</div>
+        <div class="caption">Persamaan seperti timbangan yang seimbang</div>
+      </div>
+      <p><strong>Persamaan Linear Satu Variabel (PLSV)</strong> adalah kalimat terbuka yang memiliki satu variabel dengan pangkat tertinggi 1.</p>
+      
+      <h4>📋 Bentuk Umum PLSV</h4>
+      <div class="info-box">
+        <div class="label">📘 Bentuk Umum</div>
+        <strong>ax + b = 0</strong>, dengan a ≠ 0<br><br>
+        Contoh: 2x + 3 = 7, 5x - 10 = 0, 3(x + 2) = 15
+      </div>
+      
+      <h4>🎯 Cara Menyelesaikan PLSV</h4>
+      <div class="example-box">
+        <div class="label">💡 Contoh Penyelesaian</div>
+        <strong>Soal:</strong> 2x + 3 = 7<br><br>
+        <strong>Langkah 1:</strong> Pindahkan konstanta ke ruas kanan<br>
+        2x = 7 - 3<br>
+        2x = 4<br><br>
+        <strong>Langkah 2:</strong> Bagi kedua ruas dengan koefisien x<br>
+        x = 4/2<br>
+        <strong>x = 2</strong> ✅
+      </div>
+      
+      <h4>📝 Aturan Penting</h4>
+      <div class="tip-box">
+        <div class="label">✨ Prinsip Kesetaraan</div>
+        • Kedua ruas boleh <strong>ditambah/dikurangi</strong> bilangan yang sama<br>
+        • Kedua ruas boleh <strong>dikalikan/dibagi</strong> bilangan yang sama (≠ 0)<br>
+        • Operasi dilakukan untuk <strong>mengisolasi variabel</strong>
+      </div>
+      
+      <h4>🔍 Aplikasi dalam Kehidupan</h4>
+      <div class="info-box">
+        <div class="label">💡 Contoh Soal Cerita</div>
+        "Umur Andi 5 tahun lebih tua dari Budi. Jika jumlah umur mereka 25 tahun, berapakah umur masing-masing?"<br><br>
+        Misal umur Budi = x, maka umur Andi = x + 5<br>
+        x + (x + 5) = 25<br>
+        2x + 5 = 25<br>
+        2x = 20 → <strong>x = 10</strong><br>
+        Jadi: Budi = 10 tahun, Andi = 15 tahun
+      </div>
+    `
+  },
+  kelas9: {
+    title: 'Fungsi Kuadrat',
+    subtitle: 'Memahami grafik dan persamaan kuadrat',
+    icon: '🔢',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">📈</div>
+        <div class="caption">Grafik fungsi kuadrat berbentuk parabola</div>
+      </div>
+      <p><strong>Fungsi kuadrat</strong> adalah fungsi yang pangkat tertinggi variabelnya adalah 2. Grafiknya berbentuk <strong>parabola</strong>.</p>
+      
+      <h4>📋 Bentuk Umum</h4>
+      <div class="info-box">
+        <div class="label">📘 Definisi</div>
+        <strong>f(x) = ax² + bx + c</strong>, dengan a ≠ 0<br><br>
+        • <strong>a</strong> menentukan arah buka parabola<br>
+        • <strong>b</strong> memengaruhi posisi sumbu simetri<br>
+        • <strong>c</strong> adalah titik potong dengan sumbu y
+      </div>
+      
+      <h4>🎯 Sifat-Sifat Parabola</h4>
+      <div class="example-box">
+        <div class="label">💡 Karakteristik Grafik</div>
+        • Jika <strong>a > 0</strong>: parabola terbuka ke <strong>atas</strong> ∪ (memiliki titik minimum)<br>
+        • Jika <strong>a < 0</strong>: parabola terbuka ke <strong>bawah</strong> ∩ (memiliki titik maksimum)<br>
+        • <strong>Sumbu simetri:</strong> x = -b/(2a)<br>
+        • <strong>Titik puncak:</strong> (-b/(2a), -D/(4a)) dengan D = b² - 4ac
+      </div>
+      
+      <h4>🔍 Akar-Akar Persamaan Kuadrat</h4>
+      <div class="info-box">
+        <div class="label">📘 Rumus ABC (Kuadrat)</div>
+        Untuk ax² + bx + c = 0, akar-akarnya:<br><br>
+        <strong>x = (-b ± √(b² - 4ac)) / (2a)</strong><br><br>
+        Nilai <strong>D = b² - 4ac</strong> (diskriminan) menentukan jenis akar:<br>
+        • D > 0 → dua akar real berbeda<br>
+        • D = 0 → dua akar real sama (kembar)<br>
+        • D < 0 → tidak ada akar real
+      </div>
+      
+      <h4>📝 Cara Memfaktorkan</h4>
+      <div class="tip-box">
+        <div class="label">✨ Metode Faktorisasi</div>
+        <strong>Contoh:</strong> x² + 5x + 6 = 0<br>
+        Cari dua bilangan yang:<br>
+        • Hasil kalinya = 6 (c)<br>
+        • Hasil jumlahnya = 5 (b)<br>
+        Bilangan tersebut: 2 dan 3<br>
+        Jadi: (x + 2)(x + 3) = 0<br>
+        x = -2 atau x = -3
+      </div>
+    `
+  }
+};
+
+const QUIZ_MTK = {
+  kelas7: [
+    { q: 'Hasil dari -5 + 8 adalah...', opts: ['-13', '-3', '3', '13'], ans: 2, exp: '-5 + 8 = 8 - 5 = 3' },
+    { q: 'Hasil dari -3 × -4 adalah...', opts: ['-12', '-7', '7', '12'], ans: 3, exp: 'Negatif × Negatif = Positif, jadi -3 × -4 = 12' },
+    { q: 'Himpunan bilangan bulat adalah...', opts: ['{1, 2, 3, ...}', '{0, 1, 2, 3, ...}', '{..., -2, -1, 0, 1, 2, ...}', '{..., -2, -1, 1, 2, ...}'], ans: 2, exp: 'Bilangan bulat mencakup negatif, nol, dan positif.' },
+    { q: 'Hasil dari 12 ÷ (-3) adalah...', opts: ['-4', '-9', '4', '9'], ans: 0, exp: 'Positif ÷ Negatif = Negatif, jadi 12 ÷ (-3) = -4' },
+    { q: 'Sifat komutatif pada penjumlahan berarti...', opts: ['a + b = b + a', 'a + 0 = a', '(a + b) + c = a + (b + c)', 'a × (b + c) = ab + ac'], ans: 0, exp: 'Komutatif = sifat pertukaran: a + b = b + a' },
+    { q: 'Hasil dari (-7) + (-5) adalah...', opts: ['-12', '-2', '2', '12'], ans: 0, exp: 'Negatif + Negatif = Negatif: -7 + (-5) = -12' },
+    { q: 'Bilangan bulat yang terletak di antara -3 dan 2 adalah...', opts: ['-3, -2, -1, 0, 1, 2', '-2, -1, 0, 1', '-2, -1, 0, 1, 2', '-3, -2, -1, 0, 1'], ans: 1, exp: 'Di antara -3 dan 2 (tidak termasuk): -2, -1, 0, 1' },
+    { q: 'Hasil dari 5 × (-2) + 10 adalah...', opts: ['-20', '-10', '0', '20'], ans: 2, exp: '5 × (-2) = -10, lalu -10 + 10 = 0' },
+    { q: 'Lawan (invers) dari 7 adalah...', opts: ['1/7', '-7', '0', '7'], ans: 1, exp: 'Lawan dari 7 adalah -7' },
+    { q: 'Suhu di puncak gunung -5°C. Jika naik 8°C, suhu menjadi...', opts: ['-13°C', '-3°C', '3°C', '13°C'], ans: 2, exp: '-5 + 8 = 3°C' }
+  ],
+  kelas8: [
+    { q: 'Penyelesaian dari 2x + 3 = 7 adalah...', opts: ['x = 1', 'x = 2', 'x = 3', 'x = 5'], ans: 1, exp: '2x = 7 - 3 = 4, maka x = 4/2 = 2' },
+    { q: 'Bentuk umum PLSV adalah...', opts: ['ax + b = 0', 'ax² + bx + c = 0', 'ax + by = c', 'a/x + b = 0'], ans: 0, exp: 'PLSV: ax + b = 0 dengan a ≠ 0' },
+    { q: 'Jika 3x - 6 = 0, maka x = ...', opts: ['-2', '0', '2', '3'], ans: 2, exp: '3x = 6, maka x = 6/3 = 2' },
+    { q: 'Penyelesaian dari 5(x - 2) = 15 adalah...', opts: ['x = 1', 'x = 3', 'x = 5', 'x = 7'], ans: 2, exp: '5x - 10 = 15 → 5x = 25 → x = 5' },
+    { q: 'Variabel dalam persamaan 3x + 5 = 11 adalah...', opts: ['3', '5', 'x', '11'], ans: 2, exp: 'Variabel adalah huruf yang nilainya belum diketahui, yaitu x.' },
+    { q: 'Konstanta dalam persamaan 2x + 7 = 15 adalah...', opts: ['2', '7', 'x', '15'], ans: 1, exp: 'Konstanta adalah bilangan tetap (tidak melekat pada variabel), yaitu 7.' },
+    { q: 'Koefisien x dalam persamaan 4x - 3 = 9 adalah...', opts: ['-3', '4', '9', 'x'], ans: 1, exp: 'Koefisien adalah bilangan yang melekat pada variabel, yaitu 4.' },
+    { q: 'Penyelesaian dari x/2 + 3 = 5 adalah...', opts: ['x = 2', 'x = 4', 'x = 6', 'x = 8'], ans: 1, exp: 'x/2 = 5 - 3 = 2, maka x = 2 × 2 = 4' },
+    { q: 'Umur Ani 3 tahun lebih tua dari Budi. Jumlah umur mereka 17 tahun. Umur Budi adalah...', opts: ['5 tahun', '7 tahun', '10 tahun', '12 tahun'], ans: 1, exp: 'Budi = x, Ani = x + 3. x + (x + 3) = 17 → 2x = 14 → x = 7' },
+    { q: 'Persamaan yang ekuivalen dengan 2x = 6 adalah...', opts: ['x = 3', 'x = 6', '2x = 12', 'x = 12'], ans: 0, exp: '2x = 6 → x = 6/2 = 3' }
+  ],
+  kelas9: [
+    { q: 'Bentuk umum fungsi kuadrat adalah...', opts: ['f(x) = ax + b', 'f(x) = ax² + bx + c', 'f(x) = a/x', 'f(x) = aˣ'], ans: 1, exp: 'Fungsi kuadrat: f(x) = ax² + bx + c dengan a ≠ 0' },
+    { q: 'Grafik fungsi kuadrat berbentuk...', opts: ['Garis lurus', 'Parabola', 'Lingkaran', 'Elips'], ans: 1, exp: 'Grafik fungsi kuadrat berbentuk parabola.' },
+    { q: 'Jika a > 0 pada fungsi kuadrat, maka parabola terbuka ke...', opts: ['Atas', 'Bawah', 'Kanan', 'Kiri'], ans: 0, exp: 'Jika a > 0, parabola terbuka ke atas (∪).' },
+    { q: 'Rumus diskriminan adalah...', opts: ['D = b² - 4ac', 'D = b² + 4ac', 'D = 4ac - b²', 'D = a² + b²'], ans: 0, exp: 'Diskriminan D = b² - 4ac' },
+    { q: 'Jika D > 0, maka persamaan kuadrat memiliki...', opts: ['Tidak ada akar', 'Satu akar', 'Dua akar berbeda', 'Dua akar sama'], ans: 2, exp: 'D > 0 berarti dua akar real berbeda.' },
+    { q: 'Akar-akar dari x² - 5x + 6 = 0 adalah...', opts: ['x = 1, 6', 'x = 2, 3', 'x = -2, -3', 'x = -1, -6'], ans: 1, exp: 'Faktorkan: (x - 2)(x - 3) = 0, maka x = 2 atau x = 3' },
+    { q: 'Rumus kuadrat (ABC) untuk mencari akar adalah...', opts: ['x = -b ± √D / 2a', 'x = b ± √D / 2a', 'x = -b ± D / 2a', 'x = -b ± √D / a'], ans: 0, exp: 'x = (-b ± √(b² - 4ac)) / (2a)' },
+    { q: 'Sumbu simetri parabola y = x² - 4x + 3 adalah...', opts: ['x = -2', 'x = 2', 'x = 4', 'x = -4'], ans: 1, exp: 'x = -b/(2a) = -(-4)/(2·1) = 4/2 = 2' },
+    { q: 'Titik potong grafik y = x² - 4 dengan sumbu y adalah...', opts: ['(0, -4)', '(0, 4)', '(-4, 0)', '(4, 0)'], ans: 0, exp: 'Substitusi x = 0: y = 0 - 4 = -4, jadi (0, -4)' },
+    { q: 'Nilai maksimum/minimum fungsi kuadrat terletak di...', opts: ['Titik potong sumbu x', 'Titik puncak', 'Titik asal', 'Titik tengah'], ans: 1, exp: 'Nilai ekstrim (maks/min) terletak di titik puncak parabola.' }
+  ]
+};
+
+// ----- IPAS -----
+const MATERI_IPAS = {
+  kelas7: {
+    title: 'Ekosistem & Interaksi Makhluk Hidup',
+    subtitle: 'Hubungan timbal balik dalam lingkungan',
+    icon: '🌱',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">🌍</div>
+        <div class="caption">Ekosistem adalah kesatuan makhluk hidup dengan lingkungannya</div>
+      </div>
+      <p><strong>Ekosistem</strong> adalah kesatuan hubungan timbal balik antara makhluk hidup dengan lingkungannya.</p>
+      
+      <h4>🔗 Komponen Ekosistem</h4>
+      <div class="info-box">
+        <div class="label">📘 Dua Komponen Utama</div>
+        <strong>1. Komponen Biotik (makhluk hidup):</strong><br>
+        • Produsen (tumbuhan)<br>
+        • Konsumen (hewan, manusia)<br>
+        • Pengurai (bakteri, jamur)<br><br>
+        <strong>2. Komponen Abiotik (tak hidup):</strong><br>
+        • Cahaya matahari, air, udara, tanah, suhu
+      </div>
+      
+      <h4>🍽️ Rantai Makanan</h4>
+      <div class="example-box">
+        <div class="label">💡 Contoh Rantai Makanan</div>
+        🌾 Padi → 🐛 Belalang → 🐸 Katak → 🐍 Ular → 🦅 Elang → 🦠 Pengurai<br><br>
+        • <strong>Produsen:</strong> Padi (pembuat makanan)<br>
+        • <strong>Konsumen I:</strong> Belalang (pemakan produsen)<br>
+        • <strong>Konsumen II:</strong> Katak<br>
+        • <strong>Konsumen Puncak:</strong> Elang
+      </div>
+      
+      <h4>🌐 Jaring-Jaring Makanan</h4>
+      <div class="info-box">
+        <div class="label">📘 Definisi</div>
+        <strong>Jaring-jaring makanan</strong> adalah kumpulan dari beberapa rantai makanan yang saling berhubungan dalam suatu ekosistem.
+      </div>
+      
+      <h4>🔄 Peran Makhluk Hidup</h4>
+      <div class="tip-box">
+        <div class="label">✨ Peran Penting</div>
+        • <strong>Produsen:</strong> membuat makanan sendiri (fotosintesis)<br>
+        • <strong>Konsumen:</strong> memakan makhluk hidup lain<br>
+        • <strong>Dekomposer:</strong> menguraikan makhluk hidup yang mati
+      </div>
+    `
+  },
+  kelas8: {
+    title: 'Sistem Organ pada Manusia',
+    subtitle: 'Mengenal organ dan fungsinya',
+    icon: '🌱',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">🫀</div>
+        <div class="caption">Tubuh manusia terdiri dari berbagai sistem organ</div>
+      </div>
+      <p>Tubuh manusia tersusun dari berbagai <strong>sistem organ</strong> yang bekerja sama untuk menjaga kehidupan.</p>
+      
+      <h4>❤️ Sistem Peredaran Darah</h4>
+      <div class="info-box">
+        <div class="label">📘 Fungsi & Komponen</div>
+        <strong>Fungsi:</strong> mengedarkan oksigen dan nutrisi ke seluruh tubuh<br><br>
+        <strong>Komponen:</strong><br>
+        • <strong>Jantung:</strong> memompa darah<br>
+        • <strong>Pembuluh darah:</strong> arteri, vena, kapiler<br>
+        • <strong>Darah:</strong> sel darah merah, putih, trombosit, plasma
+      </div>
+      
+      <h4>🫁 Sistem Pernapasan</h4>
+      <div class="example-box">
+        <div class="label">💡 Urutan Pernapasan</div>
+        🌬️ Hidung → Tenggorokan → Trakea → Bronkus → Bronkiolus → <strong>Paru-paru (Alveolus)</strong><br><br>
+        <strong>Fungsi:</strong> pertukaran O₂ dan CO₂
+      </div>
+      
+      <h4>🍽️ Sistem Pencernaan</h4>
+      <div class="info-box">
+        <div class="label">📘 Urutan Pencernaan</div>
+        👄 Mulut → Kerongkongan → Lambung → Usus Halus → Usus Besar → Anus<br><br>
+        • <strong>Mulut:</strong> pencernaan mekanik & kimiawi<br>
+        • <strong>Lambung:</strong> membunuh kuman, mencerna protein<br>
+        • <strong>Usus halus:</strong> penyerapan sari makanan
+      </div>
+      
+      <h4>🧠 Sistem Saraf</h4>
+      <div class="tip-box">
+        <div class="label">✨ Fungsi Sistem Saraf</div>
+        • Menerima dan menanggapi rangsangan<br>
+        • Mengkoordinasi kerja organ tubuh<br>
+        • Terdiri dari: <strong>otak, sumsum tulang belakang, saraf</strong>
+      </div>
+    `
+  },
+  kelas9: {
+    title: 'Energi, Kerja, dan Pesawat Sederhana',
+    subtitle: 'Konsep fisika dalam kehidupan sehari-hari',
+    icon: '🌱',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">⚡</div>
+        <div class="caption">Energi dapat berubah bentuk tetapi tidak dapat diciptakan</div>
+      </div>
+      <p><strong>Energi</strong> adalah kemampuan untuk melakukan usaha. Energi tidak dapat diciptakan atau dimusnahkan, hanya dapat <strong>berubah bentuk</strong>.</p>
+      
+      <h4>🔋 Bentuk-Bentuk Energi</h4>
+      <div class="info-box">
+        <div class="label">📘 Jenis Energi</div>
+        • <strong>Energi Kinetik:</strong> energi gerak (benda bergerak)<br>
+        • <strong>Energi Potensial:</strong> energi kedudukan (benda di ketinggian)<br>
+        • <strong>Energi Panas:</strong> dari suhu benda<br>
+        • <strong>Energi Listrik:</strong> dari aliran elektron<br>
+        • <strong>Energi Kimia:</strong> tersimpan dalam zat (makanan, baterai)<br>
+        • <strong>Energi Cahaya:</strong> dari sumber cahaya
+      </div>
+      
+      <h4>⚙️ Usaha dan Daya</h4>
+      <div class="example-box">
+        <div class="label">💡 Rumus Penting</div>
+        <strong>Usaha (W):</strong> W = F × s<br>
+        • F = gaya (Newton)<br>
+        • s = perpindahan (meter)<br>
+        • W = usaha (Joule)<br><br>
+        <strong>Daya (P):</strong> P = W / t<br>
+        • t = waktu (sekon)<br>
+        • P = daya (Watt)
+      </div>
+      
+      <h4>🛠️ Pesawat Sederhana</h4>
+      <div class="info-box">
+        <div class="label">📘 Jenis Pesawat Sederhana</div>
+        <strong>1. Tuas (Pengungkit):</strong> W × Lb = F × Lk<br>
+        Contoh: jungkat-jungkit, gunting, pembuka botol<br><br>
+        <strong>2. Katrol:</strong><br>
+        • Katrol tetap: mengubah arah gaya<br>
+        • Katrol bergerak: menggandakan gaya<br>
+        • Katrol majemuk: kombinasi<br><br>
+        <strong>3. Bidang Miring:</strong> mempermudah memindahkan benda<br>
+        Contoh: tangga, jalan berkelok<br><br>
+        <strong>4. Roda Berporos:</strong><br>
+        Contoh: setir, sepeda, roda gigi
+      </div>
+      
+      <h4>🎯 Hukum Kekekalan Energi</h4>
+      <div class="tip-box">
+        <div class="label">✨ Prinsip Penting</div>
+        Energi tidak dapat diciptakan atau dimusnahkan, tetapi dapat <strong>berubah dari satu bentuk ke bentuk lain</strong>.<br><br>
+        Contoh perubahan energi:<br>
+        🔌 Setrika: listrik → panas<br>
+        💡 Lampu: listrik → cahaya<br>
+        🍎 Tubuh: kimia → gerak
+      </div>
+    `
+  }
+};
+
+const QUIZ_IPAS = {
+  kelas7: [
+    { q: 'Ekosistem adalah...', opts: ['Hanya makhluk hidup', 'Kesatuan makhluk hidup dengan lingkungannya', 'Hanya lingkungan fisik', 'Hanya tumbuhan'], ans: 1, exp: 'Ekosistem adalah kesatuan makhluk hidup dengan lingkungannya.' },
+    { q: 'Komponen biotik dalam ekosistem adalah...', opts: ['Air', 'Tanah', 'Tumbuhan', 'Cahaya matahari'], ans: 2, exp: 'Tumbuhan adalah makhluk hidup (biotik).' },
+    { q: 'Organisme yang membuat makanan sendiri disebut...', opts: ['Konsumen', 'Produsen', 'Dekomposer', 'Karnivora'], ans: 1, exp: 'Produsen membuat makanan sendiri melalui fotosintesis.' },
+    { q: 'Dalam rantai makanan, belalang berperan sebagai...', opts: ['Produsen', 'Konsumen I', 'Konsumen II', 'Pengurai'], ans: 1, exp: 'Belalang memakan tumbuhan, jadi konsumen tingkat I.' },
+    { q: 'Organisme yang menguraikan makhluk hidup mati disebut...', opts: ['Produsen', 'Konsumen', 'Dekomposer', 'Herbivora'], ans: 2, exp: 'Dekomposer (pengurai) menguraikan organisme mati.' },
+    { q: 'Contoh ekosistem alami adalah...', opts: ['Taman', 'Waduk', 'Hutan', 'Sawah'], ans: 2, exp: 'Hutan adalah ekosistem alami.' },
+    { q: 'Urutan rantai makanan yang benar adalah...', opts: ['Elang → Ular → Katak → Belalang → Padi', 'Padi → Belalang → Katak → Ular → Elang', 'Belalang → Padi → Katak → Elang → Ular', 'Padi → Katak → Belalang → Ular → Elang'], ans: 1, exp: 'Dimulai dari produsen (padi) ke konsumen puncak (elang).' },
+    { q: 'Simbiosis mutualisme adalah...', opts: ['Salah satu diuntungkan', 'Keduanya diuntungkan', 'Salah satu dirugikan', 'Keduanya dirugikan'], ans: 1, exp: 'Mutualisme: kedua organisme saling diuntungkan.' },
+    { q: 'Hewan yang memakan tumbuhan disebut...', opts: ['Karnivora', 'Herbivora', 'Omnivora', 'Insektivora'], ans: 1, exp: 'Herbivora adalah hewan pemakan tumbuhan.' },
+    { q: 'Fotosintesis pada tumbuhan menghasilkan...', opts: ['Karbondioksida', 'Oksigen', 'Nitrogen', 'Hidrogen'], ans: 1, exp: 'Fotosintesis menghasilkan oksigen yang kita hirup.' }
+  ],
+  kelas8: [
+    { q: 'Organ yang berfungsi memompa darah adalah...', opts: ['Paru-paru', 'Jantung', 'Hati', 'Ginjal'], ans: 1, exp: 'Jantung berfungsi memompa darah ke seluruh tubuh.' },
+    { q: 'Pertukaran O₂ dan CO₂ terjadi di...', opts: ['Trakea', 'Bronkus', 'Alveolus', 'Hidung'], ans: 2, exp: 'Alveolus di paru-paru adalah tempat pertukaran gas.' },
+    { q: 'Urutan sistem pencernaan yang benar adalah...', opts: ['Mulut-Lambung-Kerongkongan', 'Mulut-Kerongkongan-Lambung-Usus', 'Lambung-Mulut-Kerongkongan', 'Usus-Lambung-Mulut'], ans: 1, exp: 'Urutan: Mulut → Kerongkongan → Lambung → Usus Halus → Usus Besar → Anus' },
+    { q: 'Enzim ptialin dihasilkan di...', opts: ['Lambung', 'Mulut', 'Usus halus', 'Hati'], ans: 1, exp: 'Ptialin (amilase) dihasilkan di mulut untuk mencerna amilum.' },
+    { q: 'Sel darah merah berfungsi untuk...', opts: ['Membunuh kuman', 'Mengedarkan oksigen', 'Membekukan darah', 'Menghasilkan antibodi'], ans: 1, exp: 'Sel darah merah (eritrosit) mengedarkan oksigen.' },
+    { q: 'Organ yang berfungsi menyaring darah adalah...', opts: ['Jantung', 'Paru-paru', 'Ginjal', 'Lambung'], ans: 2, exp: 'Ginjal menyaring darah dan menghasilkan urine.' },
+    { q: 'Sistem saraf pusat terdiri dari...', opts: ['Jantung dan paru-paru', 'Otak dan sumsum tulang belakang', 'Otak dan saraf tepi', 'Sumsum dan saraf tepi'], ans: 1, exp: 'Sistem saraf pusat: otak dan sumsum tulang belakang.' },
+    { q: 'Fungsi lambung adalah...', opts: ['Menyerap sari makanan', 'Mencerna protein dan membunuh kuman', 'Mengedarkan darah', 'Menghasilkan insulin'], ans: 1, exp: 'Lambung mencerna protein dengan HCl dan membunuh kuman.' },
+    { q: 'Pembuluh darah yang membawa darah dari jantung disebut...', opts: ['Vena', 'Arteri', 'Kapiler', 'Limfa'], ans: 1, exp: 'Arteri (nadi) membawa darah dari jantung.' },
+    { q: 'Unit terkecil penyusun tubuh adalah...', opts: ['Organ', 'Jaringan', 'Sel', 'Sistem organ'], ans: 2, exp: 'Sel adalah unit terkecil penyusun makhluk hidup.' }
+  ],
+  kelas9: [
+    { q: 'Energi yang dimiliki benda karena geraknya disebut...', opts: ['Energi potensial', 'Energi kinetik', 'Energi panas', 'Energi kimia'], ans: 1, exp: 'Energi kinetik adalah energi gerak.' },
+    { q: 'Rumus usaha adalah...', opts: ['W = F × s', 'W = m × a', 'W = P × t', 'W = F / s'], ans: 0, exp: 'Usaha W = F × s (gaya × perpindahan)' },
+    { q: 'Satuan daya dalam SI adalah...', opts: ['Joule', 'Newton', 'Watt', 'Pascal'], ans: 2, exp: 'Daya diukur dalam satuan Watt (W).' },
+    { q: 'Contoh pesawat sederhana jenis tuas adalah...', opts: ['Tangga', 'Gunting', 'Roda sepeda', 'Katrol'], ans: 1, exp: 'Gunting adalah contoh tuas.' },
+    { q: 'Katrol tetap berfungsi untuk...', opts: ['Menggandakan gaya', 'Mengubah arah gaya', 'Mempercepat gerak', 'Memperbesar massa'], ans: 1, exp: 'Katrol tetap mengubah arah gaya.' },
+    { q: 'Hukum kekekalan energi menyatakan bahwa energi...', opts: ['Dapat diciptakan', 'Dapat dimusnahkan', 'Hanya dapat berubah bentuk', 'Selalu tetap'], ans: 2, exp: 'Energi tidak dapat diciptakan/dimusnahkan, hanya berubah bentuk.' },
+    { q: 'Energi yang tersimpan dalam makanan adalah energi...', opts: ['Kinetik', 'Potensial', 'Kimia', 'Listrik'], ans: 2, exp: 'Makanan mengandung energi kimia.' },
+    { q: 'Bidang miring digunakan untuk...', opts: ['Memperbesar gaya', 'Mempermudah memindahkan benda', 'Mempercepat waktu', 'Memperkecil massa'], ans: 1, exp: 'Bidang miring mempermudah memindahkan benda ke tempat tinggi.' },
+    { q: 'Rumus energi kinetik adalah...', opts: ['EK = m × g × h', 'EK = 1/2 × m × v²', 'EK = F × s', 'EK = P × t'], ans: 1, exp: 'EK = 1/2 × m × v² (massa × kecepatan kuadrat)' },
+    { q: 'Perubahan energi pada setrika adalah...', opts: ['Listrik → gerak', 'Listrik → panas', 'Panas → listrik', 'Listrik → cahaya'], ans: 1, exp: 'Setrika mengubah energi listrik menjadi energi panas.' }
+  ]
+};
+
+// ----- BAHASA JAWA -----
+const MATERI_JAWA = {
+  kelas7: {
+    title: 'Aksara Jawa (Hanacaraka)',
+    subtitle: 'Pengenalan aksara legena dan pasangan',
+    icon: '🏺',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">ꦗ</div>
+        <div class="caption">Aksara Jawa adalah warisan budaya yang harus dilestarikan</div>
+      </div>
+      <p><strong>Aksara Jawa</strong> atau <strong>Hanacaraka</strong> adalah sistem tulisan tradisional suku Jawa yang terdiri dari 20 aksara dasar (legena).</p>
+      
+      <h4>📜 Aksara Legena (Dasar)</h4>
+      <div class="info-box">
+        <div class="label">📘 20 Aksara Dasar</div>
+        <div class="aksara-display">
+          <div class="aksara-item"><div class="aksara-char">ꦲ</div><div class="aksara-latin">ha</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦤ</div><div class="aksara-latin">na</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦕ</div><div class="aksara-latin">ca</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦫ</div><div class="aksara-latin">ra</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦏ</div><div class="aksara-latin">ka</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦢ</div><div class="aksara-latin">da</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦠ</div><div class="aksara-latin">ta</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦱ</div><div class="aksara-latin">sa</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦮ</div><div class="aksara-latin">wa</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦭ</div><div class="aksara-latin">la</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦥ</div><div class="aksara-latin">pa</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦝ</div><div class="aksara-latin">dha</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦗ</div><div class="aksara-latin">ja</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦪ</div><div class="aksara-latin">ya</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦚ</div><div class="aksara-latin">nya</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦩ</div><div class="aksara-latin">ma</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦒ</div><div class="aksara-latin">ga</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦧ</div><div class="aksara-latin">ba</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦛ</div><div class="aksara-latin">tha</div></div>
+          <div class="aksara-item"><div class="aksara-char">ꦔ</div><div class="aksara-latin">nga</div></div>
+        </div>
+      </div>
+      
+      <h4>📖 Legenda Hanacaraka</h4>
+      <div class="example-box">
+        <div class="label">💡 Cerita Rakyat</div>
+        <strong>Ha Na Ca Ra Ka</strong> — ada dua utusan<br>
+        <strong>Da Ta Sa Wa La</strong> — saling berselisih (berkelahi)<br>
+        <strong>Pa Dha Ja Ya Nya</strong> sama-sama sakti<br>
+        <strong>Ma Ga Ba Tha Nga</strong> semuanya bangkai (mati)
+      </div>
+      
+      <h4>🎯 Pasangan</h4>
+      <div class="info-box">
+        <div class="label">📘 Fungsi Pasangan</div>
+        <strong>Pasangan</strong> adalah tanda untuk mematikan huruf konsonan di akhir suku kata.<br><br>
+        Contoh: "an" ditulis <strong>ꦲ</strong> + pasangan <strong>ꦤ</strong> → ꦲꦤ
+      </div>
+      
+      <div class="tip-box">
+        <div class="label">✨ Tips Belajar Aksara Jawa</div>
+        • Hafalkan urutan <strong>ha-na-ca-ra-ka</strong> terlebih dahulu<br>
+        • Latih menulis setiap hari<br>
+        • Gunakan aplikasi atau buku latihan aksara Jawa<br>
+        • Pahami pasangan untuk menulis kata yang lebih kompleks
+      </div>
+    `
+  },
+  kelas8: {
+    title: 'Unggah-Ungguh Basa Jawa',
+    subtitle: 'Tata krama berbahasa Jawa',
+    icon: '🏺',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">🙏</div>
+        <div class="caption">Unggah-ungguh mencerminkan tata krama orang Jawa</div>
+      </div>
+      <p><strong>Unggah-ungguh basa</strong> adalah aturan tata krama dalam berbahasa Jawa yang disesuaikan dengan usia, kedudukan, dan keakraban pembicara.</p>
+      
+      <h4>📋 Tingkatan Bahasa Jawa</h4>
+      <div class="info-box">
+        <div class="label">📘 3 Tingkatan Utama</div>
+        <strong>1. Ngoko</strong> — bahasa kasar/akrab<br>
+        Digunakan kepada: teman sebaya, orang yang lebih muda, diri sendiri<br><br>
+        <strong>2. Madya</strong> — bahasa tengah<br>
+        Digunakan kepada: orang yang dihormati tetapi sudah akrab<br><br>
+        <strong>3. Krama (Inggil)</strong> — bahasa halus/sopan<br>
+        Digunakan kepada: orang tua, guru, orang yang lebih tua/dihormati
+      </div>
+      
+      <h4>💬 Contoh Perbandingan</h4>
+      <div class="example-box">
+        <div class="label">💡 Kata dalam Berbagai Tingkatan</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <tr style="background:#fce7f3"><th style="padding:8px;border:1px solid #f9a8d4">Arti</th><th style="padding:8px;border:1px solid #f9a8d4">Ngoko</th><th style="padding:8px;border:1px solid #f9a8d4">Krama</th></tr>
+          <tr><td style="padding:6px;border:1px solid #f9a8d4">Makan</td><td style="padding:6px;border:1px solid #f9a8d4">Mangan</td><td style="padding:6px;border:1px solid #f9a8d4">Nedha / Dhahar</td></tr>
+          <tr><td style="padding:6px;border:1px solid #f9a8d4">Tidur</td><td style="padding:6px;border:1px solid #f9a8d4">Turu</td><td style="padding:6px;border:1px solid #f9a8d4">Sare</td></tr>
+          <tr><td style="padding:6px;border:1px solid #f9a8d4">Pergi</td><td style="padding:6px;border:1px solid #f9a8d4">Lunga</td><td style="padding:6px;border:1px solid #f9a8d4">Tindak</td></tr>
+          <tr><td style="padding:6px;border:1px solid #f9a8d4">Rumah</td><td style="padding:6px;border:1px solid #f9a8d4">Omah</td><td style="padding:6px;border:1px solid #f9a8d4">Griya / Dalem</td></tr>
+          <tr><td style="padding:6px;border:1px solid #f9a8d4">Mata</td><td style="padding:6px;border:1px solid #f9a8d4">Mripat</td><td style="padding:6px;border:1px solid #f9a8d4">Paningal</td></tr>
+        </table>
+      </div>
+      
+      <h4>🎯 Aturan Penggunaan</h4>
+      <div class="tip-box">
+        <div class="label">✨ Prinsip Unggah-Ungguh</div>
+        • Kepada orang yang <strong>lebih tua/dihormati</strong>: gunakan <strong>Krama</strong><br>
+        • Kepada <strong>teman sebaya</strong>: boleh gunakan <strong>Ngoko</strong><br>
+        • Kepada <strong>orang yang baru dikenal</strong>: gunakan <strong>Krama</strong> sebagai bentuk sopan santun
+      </div>
+      
+      <h4>📝 Contoh Dialog</h4>
+      <div class="info-box">
+        <div class="label">💬 Dialog dengan Guru (Krama)</div>
+        Murid: "Punapa kabar, Pak Guru?"<br>
+        Guru: "Baik, terima kasih. Kowe piye kabare?"<br>
+        Murid: "Alhamdulillah sae, Pak."
+      </div>
+    `
+  },
+  kelas9: {
+    title: 'Tembang Macapat',
+    subtitle: 'Puisi tradisional Jawa',
+    icon: '🏺',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">🎵</div>
+        <div class="caption">Tembang macapat adalah puisi tradisional Jawa</div>
+      </div>
+      <p><strong>Tembang macapat</strong> adalah puisi tradisional Jawa yang terikat oleh aturan <strong>guru lagu</strong> dan <strong>guru wilangan</strong>.</p>
+      
+      <h4>📋 Aturan Tembang Macapat</h4>
+      <div class="info-box">
+        <div class="label">📘 Guru Lagu & Guru Wilangan</div>
+        <strong>Guru Wilangan:</strong> jumlah suku kata dalam setiap baris (gatra)<br>
+        <strong>Guru Lagu:</strong> bunyi vokal akhir setiap baris<br><br>
+        Setiap jenis tembang memiliki aturan guru lagu dan guru wilangan yang berbeda.
+      </div>
+      
+      <h4>🎶 Jenis-Jenis Tembang Macapat</h4>
+      <div class="example-box">
+        <div class="label">💡 11 Jenis Tembang Macapat</div>
+        <strong>1. Maskumambang</strong> — 12-i, 6-a, 8-i, 8-a<br>
+        <strong>2. Mijil</strong> — 10-i, 6-o, 10-e, 10-i, 6-i, 6-u<br>
+        <strong>3. Kinanthi</strong> — 8-u, 8-i, 8-a, 8-i, 8-a, 8-i<br>
+        <strong>4. Sinom</strong> — 8-a, 8-i, 8-a, 8-i, 7-i, 8-u, 7-a, 8-i, 12-a<br>
+        <strong>5. Asmarandana</strong> — 8-i, 8-a, 8-e/a, 8-a, 7-a, 8-u, 8-a<br>
+        <strong>6. Gambuh</strong> — 7-u, 10-u, 12-i, 8-u, 8-o<br>
+        <strong>7. Dhandhanggula</strong> — 10-i, 10-a, 8-e, 7-u, 9-i, 7-a, 6-u, 8-a<br>
+        <strong>8. Durma</strong> — 12-a, 7-i, 6-a, 7-a, 8-i, 5-a<br>
+        <strong>9. Pangkur</strong> — 8-a, 11-i, 8-u, 7-a, 12-u, 8-a, 8-i<br>
+        <strong>10. Megatruh</strong> — 12-u, 8-i, 8-u, 8-i, 8-o<br>
+        <strong>11. Pocung</strong> — 12-u, 6-a, 8-i, 12-a
+      </div>
+      
+      <h4>🎯 Makna Setiap Tembang</h4>
+      <div class="info-box">
+        <div class="label">📘 Watak Tembang</div>
+        • <strong>Maskumambang:</strong> sedih, duka cita<br>
+        • <strong>Mijil:</strong> kasih sayang, cinta<br>
+        • <strong>Kinanthi:</strong> bimbingan, tuntunan<br>
+        • <strong>Sinom:</strong> semangat muda<br>
+        • <strong>Asmarandana:</strong> percintaan<br>
+        • <strong>Durma:</strong> marah, berapi-api<br>
+        • <strong>Pangkur:</strong> serius, tegang<br>
+        • <strong>Megatruh:</strong> sedih, kematian<br>
+        • <strong>Pocung:</strong> lucu, santai
+      </div>
+      
+      <h4>📝 Contoh Tembang Pangkur</h4>
+      <div class="tip-box">
+        <div class="label">✨ Tembang Pangkur</div>
+        <em>"Mingkar-mingkuring angkara,<br>
+        Akarana karenan mardi siwi,<br>
+        Sinawung resmining kidung..."</em><br><br>
+        <strong>Artinya:</strong> Berkelok-keloknya nafsu angkara murka, terjadi karena tidak ada usaha mendidik anak, yang dibungkus dengan indahnya tembang...
+      </div>
+      
+      <div class="warning-box">
+        <div class="label">⚠️ Penting!</div>
+        Tembang macapat harus dilagukan sesuai <strong>patokan</strong> (nada) masing-masing jenis tembang.
+      </div>
+    `
+  }
+};
+
+const QUIZ_JAWA = {
+  kelas7: [
+    { q: 'Aksara Jawa disebut juga...', opts: ['Hanacaraka', 'Latin', 'Arab', 'Hiragana'], ans: 0, exp: 'Aksara Jawa dikenal juga sebagai Hanacaraka.' },
+    { q: 'Jumlah aksara legena (dasar) dalam aksara Jawa adalah...', opts: ['10', '15', '20', '26'], ans: 2, exp: 'Aksara legena terdiri dari 20 aksara dasar.' },
+    { q: 'Aksara "ha" dalam aksara Jawa ditulis...', opts: ['ꦲ', 'ꦤ', 'ꦕ', 'ꦫ'], ans: 0, exp: 'Aksara ha ditulis ꦲ.' },
+    { q: 'Lanjutan dari "ha-na-ca-ra-ka" adalah...', opts: ['da-ta-sa-wa-la', 'pa-dha-ja-ya-nya', 'ma-ga-ba-tha-nga', 'la-pa-dha-ja-ya'], ans: 0, exp: 'Urutan: ha-na-ca-ra-ka → da-ta-sa-wa-la' },
+    { q: 'Pasangan dalam aksara Jawa berfungsi untuk...', opts: ['Mematikan vokal', 'Mematikan konsonan akhir', 'Menambah suku kata', 'Mengubah bunyi'], ans: 1, exp: 'Pasangan berfungsi mematikan konsonan di akhir suku kata.' },
+    { q: 'Aksara "na" ditulis...', opts: ['ꦤ', 'ꦲ', 'ꦕ', 'ꦫ'], ans: 0, exp: 'Aksara na ditulis ꦤ.' },
+    { q: 'Baris ketiga dalam Hanacaraka berbunyi...', opts: ['ha-na-ca-ra-ka', 'da-ta-sa-wa-la', 'pa-dha-ja-ya-nya', 'ma-ga-ba-tha-nga'], ans: 2, exp: 'Baris ketiga: pa-dha-ja-ya-nya' },
+    { q: 'Aksara Jawa berasal dari budaya...', opts: ['China', 'Arab', 'Jawa', 'India'], ans: 2, exp: 'Aksara Jawa berasal dari budaya Jawa.' },
+    { q: 'Aksara "ka" dalam aksara Jawa ditulis...', opts: ['ꦕ', 'ꦏ', 'ꦢ', 'ꦠ'], ans: 1, exp: 'Aksara ka ditulis ꦏ.' },
+    { q: 'Legenda Hanacaraka menceritakan tentang...', opts: ['Dua utusan yang berkelahi', 'Dua raja yang damai', 'Dua pedagang', 'Dua guru'], ans: 0, exp: 'Legenda Hanacaraka menceritakan dua utusan yang berkelahi dan akhirnya mati.' }
+  ],
+  kelas8: [
+    { q: 'Unggah-ungguh basa Jawa adalah...', opts: ['Tata cara memasak', 'Tata krama berbahasa Jawa', 'Tata cara berpakaian', 'Tata cara bertamu'], ans: 1, exp: 'Unggah-ungguh basa adalah tata krama berbahasa Jawa.' },
+    { q: 'Bahasa Jawa yang digunakan kepada orang yang lebih tua adalah...', opts: ['Ngoko', 'Madya', 'Krama', 'Indonesia'], ans: 2, exp: 'Kepada orang yang lebih tua/dihormati, gunakan Krama.' },
+    { q: '"Mangan" dalam bahasa Jawa Krama adalah...', opts: ['Nedha/Dhahar', 'Turu', 'Lunga', 'Omah'], ans: 0, exp: '"Mangan" (Ngoko) = "Nedha/Dhahar" (Krama)' },
+    { q: 'Bahasa Ngoko digunakan kepada...', opts: ['Orang tua', 'Guru', 'Teman sebaya', 'Orang yang baru dikenal'], ans: 2, exp: 'Ngoko digunakan kepada teman sebaya atau yang lebih muda.' },
+    { q: '"Turu" dalam Krama adalah...', opts: ['Nedha', 'Sare', 'Tindak', 'Griya'], ans: 1, exp: '"Turu" (Ngoko) = "Sare" (Krama)' },
+    { q: 'Tingkatan bahasa Jawa yang paling halus adalah...', opts: ['Ngoko', 'Madya', 'Krama Inggil', 'Ngoko Lugu'], ans: 2, exp: 'Krama Inggil adalah tingkatan bahasa paling halus/sopan.' },
+    { q: '"Omah" dalam Krama adalah...', opts: ['Griya/Dalem', 'Sare', 'Tindak', 'Nedha'], ans: 0, exp: '"Omah" (Ngoko) = "Griya/Dalem" (Krama)' },
+    { q: 'Unggah-ungguh bertujuan untuk...', opts: ['Membingungkan lawan bicara', 'Menjaga kesopanan', 'Menunjukkan kekayaan', 'Menyulitkan komunikasi'], ans: 1, exp: 'Unggah-ungguh bertujuan menjaga kesopanan dan tata krama.' },
+    { q: '"Lunga" dalam Krama adalah...', opts: ['Tindak', 'Sare', 'Nedha', 'Griya'], ans: 0, exp: '"Lunga" (Ngoko) = "Tindak" (Krama)' },
+    { q: 'Bahasa Madya digunakan kepada...', opts: ['Orang yang sangat dihormati', 'Orang yang dihormati tapi sudah akrab', 'Teman sebaya', 'Anak kecil'], ans: 1, exp: 'Madya digunakan kepada orang yang dihormati tetapi sudah akrab.' }
+  ],
+  kelas9: [
+    { q: 'Tembang macapat adalah...', opts: ['Tarian tradisional', 'Puisi tradisional Jawa', 'Alat musik', 'Pakaian adat'], ans: 1, exp: 'Tembang macapat adalah puisi tradisional Jawa.' },
+    { q: 'Guru lagu dalam tembang macapat adalah...', opts: ['Jumlah suku kata', 'Bunyi vokal akhir', 'Jumlah baris', 'Jumlah bait'], ans: 1, exp: 'Guru lagu adalah bunyi vokal akhir setiap baris.' },
+    { q: 'Guru wilangan dalam tembang macapat adalah...', opts: ['Jumlah suku kata per baris', 'Bunyi vokal akhir', 'Jumlah bait', 'Jumlah tembang'], ans: 0, exp: 'Guru wilangan adalah jumlah suku kata dalam setiap baris.' },
+    { q: 'Jumlah jenis tembang macapat adalah...', opts: ['5', '8', '11', '15'], ans: 2, exp: 'Ada 11 jenis tembang macapat.' },
+    { q: 'Tembang yang bermakna sedih/kematian adalah...', opts: ['Pangkur', 'Megatruh', 'Pocung', 'Gambuh'], ans: 1, exp: 'Megatruh bermakna sedih, kematian.' },
+    { q: 'Tembang yang bermakna percintaan adalah...', opts: ['Asmarandana', 'Pangkur', 'Durma', 'Pocung'], ans: 0, exp: 'Asmarandana bermakna percintaan.' },
+    { q: 'Tembang yang bermakna marah/berapi-api adalah...', opts: ['Kinanthi', 'Durma', 'Mijil', 'Pocung'], ans: 1, exp: 'Durma bermakna marah, berapi-api.' },
+    { q: 'Tembang Pocung memiliki watak...', opts: ['Sedih', 'Lucu/santai', 'Marah', 'Serius'], ans: 1, exp: 'Pocung memiliki watak lucu dan santai.' },
+    { q: 'Setiap baris dalam tembang macapat disebut...', opts: ['Bait', 'Gatra', 'Guru', 'Pada'], ans: 1, exp: 'Setiap baris dalam tembang disebut gatra.' },
+    { q: 'Tembang macapat harus dilagukan sesuai...', opts: ['Keinginan penyanyi', 'Patokan masing-masing jenis', 'Selera pendengar', 'Tidak ada aturan'], ans: 1, exp: 'Tembang harus dilagukan sesuai patokan (nada) masing-masing jenis.' }
+  ]
+};
+
+// ----- PENDIDIKAN PANCASILA -----
+const MATERI_PP = {
+  kelas7: {
+    title: 'Perumusan Pancasila sebagai Dasar Negara',
+    subtitle: 'Sejarah lahirnya Pancasila',
+    icon: '🇮🇩',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">🇮🇩</div>
+        <div class="caption">Pancasila adalah dasar negara dan pandangan hidup bangsa Indonesia</div>
+      </div>
+      <p><strong>Pancasila</strong> adalah dasar negara dan ideologi bangsa Indonesia yang dirumuskan oleh para pendiri bangsa.</p>
+      
+      <h4>📜 Sejarah Perumusan Pancasila</h4>
+      <div class="info-box">
+        <div class="label">📘 Peristiwa Penting</div>
+        <strong>1. Sidang BPUPKI I (29 Mei - 1 Juni 1945)</strong><br>
+        Membahas dasar negara. Tiga tokoh yang menyampaikan usul:<br>
+        • <strong>Mohammad Yamin</strong> (29 Mei 1945)<br>
+        • <strong>Soepomo</strong> (31 Mei 1945)<br>
+        • <strong>Ir. Soekarno</strong> (1 Juni 1945) — mengusulkan nama "Pancasila"<br><br>
+        <strong>2. Panitia Sembilan (22 Juni 1945)</strong><br>
+        Menghasilkan <strong>Piagam Jakarta</strong> (Jakarta Charter)<br><br>
+        <strong>3. Sidang PPKI (18 Agustus 1945)</strong><br>
+        Mengesahkan <strong>UUD 1945</strong> yang di dalamnya terdapat <strong>Pancasila</strong> sebagai dasar negara.
+      </div>
+      
+      <h4>⭐ Isi Pancasila</h4>
+      <div class="example-box">
+        <div class="label">💡 Lima Sila Pancasila</div>
+        <strong>1.</strong> Ketuhanan Yang Maha Esa 🌟<br>
+        <strong>2.</strong> Kemanusiaan yang Adil dan Beradab ⛓️<br>
+        <strong>3.</strong> Persatuan Indonesia 🌳<br>
+        <strong>4.</strong> Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan 🐂<br>
+        <strong>5.</strong> Keadilan Sosial bagi Seluruh Rakyat Indonesia 🌾
+      </div>
+      
+      <h4>🎯 Fungsi Pancasila</h4>
+      <div class="tip-box">
+        <div class="label">✨ Kedudukan Pancasila</div>
+        • <strong>Dasar Negara</strong> — fondasi penyelenggaraan negara<br>
+        • <strong>Pandangan Hidup Bangsa</strong> — pedoman perilaku<br>
+        • <strong>Ideologi Nasional</strong> — cita-cita bangsa<br>
+        • <strong>Kepribadian Bangsa</strong> — ciri khas Indonesia<br>
+        • <strong>Sumber dari Segala Sumber Hukum</strong>
+      </div>
+      
+      <div class="info-box">
+        <div class="label">📌 Hari Lahir Pancasila</div>
+        <strong>1 Juni</strong> diperingati sebagai <strong>Hari Lahir Pancasila</strong>, berdasarkan pidato Soekarno pada 1 Juni 1945.
+      </div>
+    `
+  },
+  kelas8: {
+    title: 'Norma, Hukum, dan Konstitusi',
+    subtitle: 'Aturan dalam kehidupan bermasyarakat',
+    icon: '🇮🇩',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">⚖️</div>
+        <div class="caption">Norma dan hukum mengatur kehidupan bermasyarakat</div>
+      </div>
+      <p><strong>Norma</strong> adalah aturan atau pedoman yang mengatur perilaku manusia dalam kehidupan bermasyarakat.</p>
+      
+      <h4>📋 Jenis-Jenis Norma</h4>
+      <div class="info-box">
+        <div class="label">📘 4 Jenis Norma</div>
+        <strong>1. Norma Agama</strong><br>
+        Sumber: Tuhan YME<br>
+        Sanksi: Dosa (dari Tuhan)<br>
+        Contoh: Beribadah, jujur, tidak mencuri<br><br>
+        <strong>2. Norma Kesusilaan</strong><br>
+        Sumber: Hati nurani manusia<br>
+        Sanksi: Rasa malu, penyesalan<br>
+        Contoh: Berbicara sopan, menghormati orang lain<br><br>
+        <strong>3. Norma Kesopanan</strong><br>
+        Sumber: Pergaulan masyarakat<br>
+        Sanksi: Dikucilkan, dicemooh<br>
+        Contoh: Menghormati orang tua, berpakaian sopan<br><br>
+        <strong>4. Norma Hukum</strong><br>
+        Sumber: Negara/lembaga berwenang<br>
+        Sanksi: Tegas (denda, penjara)<br>
+        Contoh: Mematuhi rambu lalu lintas, membayar pajak
+      </div>
+      
+      <h4>📜 Hierarki Peraturan Perundang-undangan</h4>
+      <div class="example-box">
+        <div class="label">💡 Urutan dari Tertinggi</div>
+        1. <strong>UUD 1945</strong> (Undang-Undang Dasar)<br>
+        2. <strong>Tap MPR</strong> (Ketetapan MPR)<br>
+        3. <strong>UU/Perppu</strong> (Undang-Undang/Peraturan Pemerintah Pengganti UU)<br>
+        4. <strong>PP</strong> (Peraturan Pemerintah)<br>
+        5. <strong>Perpres</strong> (Peraturan Presiden)<br>
+        6. <strong>Perda Provinsi</strong><br>
+        7. <strong>Perda Kabupaten/Kota</strong>
+      </div>
+      
+      <h4>🏛️ Konstitusi Indonesia</h4>
+      <div class="tip-box">
+        <div class="label">✨ UUD 1945</div>
+        • <strong>Konstitusi</strong> = hukum dasar tertulis<br>
+        • UUD 1945 disahkan pada <strong>18 Agustus 1945</strong> oleh PPKI<br>
+        • Terdiri dari <strong>Pembukaan</strong> (4 alinea) dan <strong>Pasal-pasal</strong><br>
+        • Mengalami <strong>amandemen</strong> 4 kali (1999-2002)
+      </div>
+      
+      <div class="info-box">
+        <div class="label">📌 Pentingnya Norma</div>
+        Norma menciptakan <strong>keteraturan, keadilan, dan kepastian</strong> dalam kehidupan bermasyarakat.
+      </div>
+    `
+  },
+  kelas9: {
+    title: 'Demokrasi dan Pemilu di Indonesia',
+    subtitle: 'Kedaulatan rakyat dalam sistem pemerintahan',
+    icon: '🇮🇩',
+    content: `
+      <div class="illustration">
+        <div class="big-emoji">🗳️</div>
+        <div class="caption">Demokrasi = pemerintahan dari, oleh, dan untuk rakyat</div>
+      </div>
+      <p><strong>Demokrasi</strong> adalah sistem pemerintahan yang memberikan kekuasaan kepada rakyat untuk mengatur kehidupan negaranya.</p>
+      
+      <h4>📋 Pengertian Demokrasi</h4>
+      <div class="info-box">
+        <div class="label">📘 Definisi</div>
+        <strong>Demokrasi</strong> (dari bahasa Yunani: demos = rakyat, kratos = pemerintahan)<br><br>
+        Menurut Abraham Lincoln:<br>
+        <em>"Demokrasi adalah pemerintahan dari rakyat, oleh rakyat, dan untuk rakyat."</em>
+      </div>
+      
+      <h4>🎯 Macam-Macam Demokrasi</h4>
+      <div class="example-box">
+        <div class="label">💡 Berdasarkan Cara Penyampaian Kehendak</div>
+        <strong>1. Demokrasi Langsung</strong><br>
+        Rakyat langsung menyampaikan pendapat (contoh: Yunani Kuno)<br><br>
+        <strong>2. Demokrasi Tidak Langsung (Perwakilan)</strong><br>
+        Rakyat diwakili oleh wakil rakyat di DPR/DPRD (diterapkan di Indonesia)<br><br>
+        <strong>Berdasarkan Ideologi:</strong><br>
+        • <strong>Demokrasi Liberal</strong> — kebebasan individu diutamakan<br>
+        • <strong>Demokrasi Rakyat</strong> — kepentingan bersama (komunis)<br>
+        • <strong>Demokrasi Pancasila</strong> — berdasarkan nilai Pancasila (Indonesia)
+      </div>
+      
+      <h4>🗳️ Pemilihan Umum (Pemilu)</h4>
+      <div class="info-box">
+        <div class="label">📘 Prinsip Pemilu di Indonesia</div>
+        Pemilu di Indonesia menganut prinsip <strong>LUBER JURDIL</strong>:<br>
+        • <strong>Langsung</strong> — pemilih memilih sendiri<br>
+        • <strong>Umum</strong> — berlaku untuk semua warga negara<br>
+        • <strong>Bebas</strong> — tanpa paksaan<br>
+        • <strong>Rahasia</strong> — pilihan dirahasiakan<br>
+        • <strong>Jujur</strong> — tidak ada kecurangan<br>
+        • <strong>Adil</strong> — perlakuan yang sama
+      </div>
+      
+      <h4>🏛️ Lembaga Penyelenggara Pemilu</h4>
+      <div class="tip-box">
+        <div class="label">✨ Tiga Lembaga Utama</div>
+        • <strong>KPU</strong> (Komisi Pemilihan Umum) — penyelenggara teknis<br>
+        • <strong>Bawaslu</strong> (Badan Pengawas Pemilu) — pengawas<br>
+        • <strong>DKPP</strong> (Dewan Kehormatan Penyelenggara Pemilu) — etika
+      </div>
+      
+      <h4>📝 Pelaksanaan Pemilu di Indonesia</h4>
+      <div class="info-box">
+        <div class="label">📌 Jenis Pemilu</div>
+        • <strong>Pemilu Presiden</strong> — memilih Presiden & Wakil Presiden (setiap 5 tahun)<br>
+        • <strong>Pemilu Legislatif</strong> — memilih anggota DPR, DPD, DPRD<br>
+        • <strong>Pilkada</strong> — memilih Gubernur, Bupati, Walikota
+      </div>
+      
+      <div class="warning-box">
+        <div class="label">⚠️ Penting!</div>
+        Setiap warga negara yang sudah berusia <strong>17 tahun</strong> atau sudah menikah memiliki <strong>hak pilih</strong> dalam Pemilu.
+      </div>
+    `
+  }
+};
+
+const QUIZ_PP = {
+  kelas7: [
+    { q: 'Pancasila disahkan sebagai dasar negara pada tanggal...', opts: ['1 Juni 1945', '22 Juni 1945', '17 Agustus 1945', '18 Agustus 1945'], ans: 3, exp: 'Pancasila disahkan pada 18 Agustus 1945 oleh PPKI.' },
+    { q: 'Tokoh yang mengusulkan nama "Pancasila" adalah...', opts: ['Mohammad Yamin', 'Soepomo', 'Ir. Soekarno', 'Mohammad Hatta'], ans: 2, exp: 'Ir. Soekarno mengusulkan nama Pancasila pada 1 Juni 1945.' },
+    { q: 'Sila pertama Pancasila berbunyi...', opts: ['Persatuan Indonesia', 'Ketuhanan Yang Maha Esa', 'Kemanusiaan yang adil', 'Keadilan sosial'], ans: 1, exp: 'Sila ke-1: Ketuhanan Yang Maha Esa.' },
+    { q: 'Lambang sila ketiga adalah...', opts: ['Bintang', 'Rantai', 'Pohon Beringin', 'Padi dan Kapas'], ans: 2, exp: 'Pohon Beringin adalah lambang sila ke-3 (Persatuan Indonesia).' },
+    { q: 'Panitia Sembilan menghasilkan...', opts: ['UUD 1945', 'Piagam Jakarta', 'Pancasila', 'Proklamasi'], ans: 1, exp: 'Panitia Sembilan menghasilkan Piagam Jakarta pada 22 Juni 1945.' },
+    { q: 'BPUPKI dibentuk untuk...', opts: ['Mempersiapkan kemerdekaan', 'Menyusun kabinet', 'Membuat undang-undang', 'Mengadakan pemilu'], ans: 0, exp: 'BPUPKI dibentuk untuk mempersiapkan kemerdekaan Indonesia.' },
+    { q: 'Pancasila berfungsi sebagai...', opts: ['Lagu kebangsaan', 'Dasar negara', 'Lambang negara', 'Bendera negara'], ans: 1, exp: 'Pancasila berfungsi sebagai dasar negara Indonesia.' },
+    { q: 'Hari Lahir Pancasila diperingati setiap tanggal...', opts: ['17 Agustus', '1 Juni', '28 Oktober', '10 November'], ans: 1, exp: 'Hari Lahir Pancasila diperingati setiap 1 Juni.' },
+    { q: 'Sila kelima Pancasila dilambangkan dengan...', opts: ['Bintang', 'Rantai', 'Pohon Beringin', 'Padi dan Kapas'], ans: 3, exp: 'Padi dan Kapas adalah lambang sila ke-5 (Keadilan Sosial).' },
+    { q: 'Pancasila terdiri dari ... sila', opts: ['3', '4', '5', '6'], ans: 2, exp: 'Pancasila terdiri dari 5 sila. "Panca" = lima, "sila" = prinsip.' }
+  ],
+  kelas8: [
+    { q: 'Norma yang bersumber dari Tuhan YME adalah...', opts: ['Norma Hukum', 'Norma Kesusilaan', 'Norma Agama', 'Norma Kesopanan'], ans: 2, exp: 'Norma Agama bersumber dari Tuhan YME.' },
+    { q: 'Sanksi bagi pelanggar norma hukum adalah...', opts: ['Rasa malu', 'Dosa', 'Dikucilkan masyarakat', 'Denda atau penjara'], ans: 3, exp: 'Sanksi norma hukum bersifat tegas: denda atau penjara.' },
+    { q: 'Peraturan tertinggi di Indonesia adalah...', opts: ['UU', 'PP', 'UUD 1945', 'Perpres'], ans: 2, exp: 'UUD 1945 adalah hukum dasar tertinggi di Indonesia.' },
+    { q: 'Norma yang bersumber dari hati nurani adalah...', opts: ['Norma Agama', 'Norma Kesusilaan', 'Norma Kesopanan', 'Norma Hukum'], ans: 1, exp: 'Norma Kesusilaan bersumber dari hati nurani manusia.' },
+    { q: 'UUD 1945 disahkan pada tanggal...', opts: ['17 Agustus 1945', '18 Agustus 1945', '1 Juni 1945', '20 Mei 1945'], ans: 1, exp: 'UUD 1945 disahkan pada 18 Agustus 1945 oleh PPKI.' },
+    { q: 'UUD 1945 mengalami amandemen sebanyak...', opts: ['1 kali', '2 kali', '3 kali', '4 kali'], ans: 3, exp: 'UUD 1945 mengalami amandemen 4 kali (1999-2002).' },
+    { q: 'Konstitusi Indonesia adalah...', opts: ['Pancasila', 'UUD 1945', 'Bhinneka Tunggal Ika', 'Proklamasi'], ans: 1, exp: 'Konstitusi Indonesia adalah UUD 1945.' },
+    { q: 'Contoh pelanggaran norma kesopanan adalah...', opts: ['Mencuri', 'Berbohong', 'Berbicara kasar kepada orang tua', 'Membunuh'], ans: 2, exp: 'Berbicara kasar kepada orang tua melanggar norma kesopanan.' },
+    { q: 'Norma yang dibuat oleh negara adalah...', opts: ['Norma Agama', 'Norma Kesusilaan', 'Norma Kesopanan', 'Norma Hukum'], ans: 3, exp: 'Norma Hukum dibuat oleh negara/lembaga berwenang.' },
+    { q: 'Hierarki peraturan di bawah UU adalah...', opts: ['UUD 1945', 'PP', 'Tap MPR', 'Perda'], ans: 1, exp: 'Di bawah UU adalah PP (Peraturan Pemerintah).' }
+  ],
+  kelas9: [
+    { q: 'Demokrasi berasal dari bahasa...', opts: ['Latin', 'Yunani', 'Arab', 'Sansekerta'], ans: 1, exp: 'Demokrasi berasal dari bahasa Yunani: demos (rakyat) + kratos (pemerintahan).' },
+    { q: 'Menurut Abraham Lincoln, demokrasi adalah pemerintahan...', opts: ['Dari raja, oleh raja, untuk raja', 'Dari rakyat, oleh rakyat, untuk rakyat', 'Dari presiden, oleh presiden, untuk presiden', 'Dari elite, oleh elite, untuk elite'], ans: 1, exp: 'Demokrasi = pemerintahan dari rakyat, oleh rakyat, untuk rakyat.' },
+    { q: 'Indonesia menganut demokrasi...', opts: ['Liberal', 'Rakyat', 'Pancasila', 'Parlementer'], ans: 2, exp: 'Indonesia menganut Demokrasi Pancasila.' },
+    { q: 'Pemilu di Indonesia menganut prinsip...', opts: ['LUBER JURDIL', 'DIRECT', 'FREE AND FAIR', 'DEMOCRATIC'], ans: 0, exp: 'Prinsip Pemilu: LUBER (Langsung, Umum, Bebas, Rahasia) JURDIL (Jujur, Adil).' },
+    { q: 'Lembaga penyelenggara Pemilu di Indonesia adalah...', opts: ['DPR', 'MPR', 'KPU', 'MK'], ans: 2, exp: 'KPU (Komisi Pemilihan Umum) menyelenggarakan Pemilu.' },
+    { q: 'Pemilu Presiden di Indonesia dilaksanakan setiap...', opts: ['3 tahun', '4 tahun', '5 tahun', '6 tahun'], ans: 2, exp: 'Pemilu Presiden dilaksanakan setiap 5 tahun sekali.' },
+    { q: 'Warga negara yang berhak memilih dalam Pemilu berusia...', opts: ['15 tahun', '17 tahun atau sudah menikah', '20 tahun', '21 tahun'], ans: 1, exp: 'Warga negara 17 tahun atau sudah menikah berhak memilih.' },
+    { q: 'Bawaslu berfungsi sebagai...', opts: ['Penyelenggara Pemilu', 'Pengawas Pemilu', 'Lembaga etika', 'Lembaga yudikatif'], ans: 1, exp: 'Bawaslu = Badan Pengawas Pemilu.' },
+    { q: 'Pemilihan Gubernur, Bupati, Walikota disebut...', opts: ['Pemilu', 'Pilkada', 'Pemilu Legislatif', 'Musyawarah'], ans: 1, exp: 'Pemilihan kepala daerah disebut Pilkada.' },
+    { q: 'Demokrasi langsung diterapkan di...', opts: ['Indonesia modern', 'Yunani Kuno', 'Amerika Serikat', 'Inggris'], ans: 1, exp: 'Demokrasi langsung diterapkan di Yunani Kuno.' }
+  ]
+};
+
+// Kumpulan data materi & quiz
+const MATERI = { bindo: MATERI_BINDO, mtk: MATERI_MTK, ipas: MATERI_IPAS, jawa: MATERI_JAWA, pp: MATERI_PP };
+const QUIZZES = { bindo: QUIZ_BINDO, mtk: QUIZ_MTK, ipas: QUIZ_IPAS, jawa: QUIZ_JAWA, pp: QUIZ_PP };
+const SUBJECT_NAMES = {
+  bindo: 'Bahasa Indonesia',
+  mtk: 'Matematika',
+  ipas: 'IPAS',
+  jawa: 'Bahasa Jawa',
+  pp: 'Pendidikan Pancasila'
+};
+
+// ============ INIT ============
+function init() {
+  renderClassGrid();
+  renderBadges();
+  updateXPDisplay();
+}
+
+function renderClassGrid() {
+  const grid = document.getElementById('classGrid');
+  grid.innerHTML = CLASSES.map(c => `
+    <div class="class-card" data-class="${c.id}" onclick="selectClass(${c.id})">
+      <span class="class-emoji">${c.emoji}</span>
+      <div class="class-name">${c.name}</div>
+      <div class="class-desc">${c.desc}</div>
+    </div>
+  `).join('');
+}
+
+function selectClass(id) {
+  state.selectedClass = id;
+  document.querySelectorAll('.class-card').forEach(c => {
+    c.classList.toggle('selected', parseInt(c.dataset.class) === id);
+  });
+  const btn = document.getElementById('btnLanjut');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+function goToHome() {
+  showScreen('screen-home');
+  updateXPDisplay();
+  renderBadges();
+}
+
+function goToSubjects() {
+  if (!state.selectedClass) {
+    alert('Pilih kelasmu dulu ya! 🎒');
+    return;
+  }
+  document.getElementById('subjClass').textContent = 'Kelas ' + state.selectedClass;
+  showScreen('screen-subjects');
+}
+
+function startMateri(subject) {
+  state.currentSubject = subject;
+  const level = getLevelByClass(state.selectedClass);
+  const materi = MATERI[subject][level];
+  
+  document.getElementById('materiTitle').textContent = SUBJECT_NAMES[subject];
+  document.getElementById('materiSub').textContent = 'Kelas ' + state.selectedClass;
+  
+  document.getElementById('materiContent').innerHTML = `
+    <div class="materi-card animate-fade">
+      <div class="materi-header">
+        <div class="materi-icon ${subject}">${materi.icon}</div>
+        <div>
+          <div class="materi-title">${materi.title}</div>
+          <div class="materi-subtitle">${materi.subtitle}</div>
+        </div>
+      </div>
+      <div class="materi-content">${materi.content}</div>
+      <div class="materi-actions">
+        <button class="btn btn-secondary" onclick="startMateri('${subject}')">🔄 Ulangi Materi</button>
+        <button class="btn btn-primary" onclick="startQuiz()">🎯 Mulai Kuis</button>
+      </div>
+    </div>
+  `;
+  
+  showScreen('screen-materi');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  const level = getLevelByClass(state.selectedClass);
+  state.currentQuiz = QUIZZES[state.currentSubject][level];
+  state.currentQuestion = 0;
+  state.score = 0;
+  state.answers = [];
+  state.quizAnswered = false;
+  
+  document.getElementById('quizSubject').textContent = SUBJECT_NAMES[state.currentSubject];
+  document.getElementById('qTotal').textContent = state.currentQuiz.length;
+  updateXPDisplay();
+  renderQuestion();
+  showScreen('screen-quiz');
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const q = state.currentQuiz[state.currentQuestion];
+  const num = state.currentQuestion + 1;
+  const total = state.currentQuiz.length;
+  
+  document.getElementById('qNum').textContent = num;
+  document.getElementById('qCorrect').textContent = state.score;
+  document.getElementById('progressFill').style.width = (num / total * 100) + '%';
+  
+  const letters = ['A', 'B', 'C', 'D'];
+  state.quizAnswered = false;
+  
+  document.getElementById('quizContent').innerHTML = `
+    <div class="quiz-card animate-fade">
+      <div class="quiz-number">Soal ${num} dari ${total}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, i) => `
+          <button class="option" data-idx="${i}" onclick="answerQuestion(${i})">
+            <span class="letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="quiz-nav" id="quizNav" style="display:none">
+        ${num < total 
+          ? `<button class="btn btn-primary btn-block" onclick="nextQuestion()">Soal Berikutnya →</button>`
+          : `<button class="btn btn-success btn-block" onclick="showResult()">🏆 Lihat Hasil</button>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function answerQuestion(idx) {
+  if (state.quizAnswered) return;
+  state.quizAnswered = true;
+  
+  const q = state.currentQuiz[state.currentQuestion];
+  const isCorrect = idx === q.ans;
+  if (isCorrect) state.score++;
+  
+  state.answers.push({
+    question: q.q,
+    options: q.opts,
+    selected: idx,
+    correct: q.ans,
+    isCorrect,
+    explanation: q.exp
+  });
+  
+  const options = document.querySelectorAll('.option');
+  options.forEach((opt, i) => {
+    opt.disabled = true;
+    if (i === q.ans) opt.classList.add('correct');
+    else if (i === idx && !isCorrect) opt.classList.add('wrong');
+  });
+  
+  const feedback = document.getElementById('feedback');
+  feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+  feedback.innerHTML = `
+    <div class="title">${isCorrect ? '🎉 Benar! Hebat!' : '😔 Kurang Tepat'}</div>
+    <div>${q.exp}</div>
+  `;
+  
+  document.getElementById('quizNav').style.display = 'flex';
+  document.getElementById('qCorrect').textContent = state.score;
+}
+
+function nextQuestion() {
+  state.currentQuestion++;
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+function confirmQuitQuiz() {
+  if (confirm('Yakin ingin keluar dari kuis? Progress akan hilang.')) {
+    goToSubjects();
+  }
+}
+
+function showResult() {
+  const total = state.currentQuiz.length;
+  const score = state.score;
+  const pct = Math.round(score / total * 100);
+  const xpEarned = score * 10 + (pct === 100 ? 50 : 0);
+  
+  state.xp += xpEarned;
+  localStorage.setItem('smp_xp', state.xp);
+  
+  let stats = JSON.parse(localStorage.getItem('smp_stats') || '{"totalQuizzes":0,"perfectScores":0,"subjectsTried":[]}');
+  stats.totalQuizzes++;
+  if (pct === 100) stats.perfectScores++;
+  if (!stats.subjectsTried.includes(state.currentSubject)) {
+    stats.subjectsTried.push(state.currentSubject);
+  }
+  localStorage.setItem('smp_stats', JSON.stringify(stats));
+  
+  checkBadges(stats);
+  
+  let emoji, title, message;
+  if (pct === 100) { emoji = '🏆'; title = 'SEMPURNA!'; message = 'Luar biasa! Kamu menguasai materinya!'; launchConfetti(); }
+  else if (pct >= 80) { emoji = '🌟'; title = 'HEBAT!'; message = 'Kamu sangat pintar!'; launchConfetti(); }
+  else if (pct >= 60) { emoji = '👍'; title = 'BAGUS!'; message = 'Terus belajar ya!'; }
+  else if (pct >= 40) { emoji = '💪'; title = 'LUMAYAN!'; message = 'Ayo coba lagi!'; }
+  else { emoji = '📚'; title = 'SEMANGAT!'; message = 'Baca lagi materinya ya!'; }
+  
+  document.getElementById('resultSubject').textContent = SUBJECT_NAMES[state.currentSubject];
+  
+  const reviewHtml = state.answers.map((a, i) => `
+    <div class="review-card ${a.isCorrect ? 'correct' : 'wrong'}">
+      <div class="review-header">
+        <div class="review-qnum">Soal ${i + 1}</div>
+        <div class="review-status ${a.isCorrect ? 'correct' : 'wrong'}">${a.isCorrect ? '✓ Benar' : '✗ Salah'}</div>
+      </div>
+      <div class="review-question">${a.question}</div>
+      <div class="review-answers">
+        ${!a.isCorrect ? `<div>Jawabanmu: <span class="user">${a.options[a.selected]}</span></div>` : ''}
+        <div>Jawaban benar: <span class="correct-ans">${a.options[a.correct]}</span></div>
+      </div>
+      <div class="review-explanation">💡 ${a.explanation}</div>
+    </div>
+  `).join('');
+  
+  document.getElementById('resultContent').innerHTML = `
+    <div class="result-card animate-pop">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-subtitle">${message}</div>
+      <div class="result-score">
+        <div class="big">${score}/${total}</div>
+        <div class="label">Skor Kamu (${pct}%)</div>
+      </div>
+      <div class="result-stats">
+        <div class="result-stat correct">
+          <div class="num">${score}</div>
+          <div class="lbl">✓ Benar</div>
+        </div>
+        <div class="result-stat wrong">
+          <div class="num">${total - score}</div>
+          <div class="lbl">✗ Salah</div>
+        </div>
+        <div class="result-stat xp">
+          <div class="num">+${xpEarned}</div>
+          <div class="lbl">⭐ XP</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn btn-secondary" onclick="startMateri('${state.currentSubject}')">📖 Ulangi Materi</button>
+        <button class="btn btn-primary" onclick="startQuiz()">🎯 Ulangi Kuis</button>
+      </div>
+      <button class="btn btn-pink btn-block" style="margin-top:10px" onclick="goToSubjects()">🏠 Pilih Mapel Lain</button>
+    </div>
+    
+    <div class="section-title" style="margin-top:20px"><span class="emoji">📝</span> Pembahasan Jawaban</div>
+    ${reviewHtml}
+  `;
+  
+  showScreen('screen-result');
+  window.scrollTo(0, 0);
+}
+
+function checkBadges(stats) {
+  stats.xp = state.xp;
+  BADGES.forEach(b => {
+    if (!state.earnedBadges.includes(b.id) && b.check(stats)) {
+      state.earnedBadges.push(b.id);
+      localStorage.setItem('smp_badges', JSON.stringify(state.earnedBadges));
+      showAchievement(b.emoji, b.name, 'Penghargaan Baru!');
+    }
+  });
+}
+
+function showAchievement(emoji, name, sub) {
+  const popup = document.getElementById('achievementPopup');
+  document.getElementById('achEmoji').textContent = emoji;
+  document.getElementById('achText').textContent = name;
+  document.getElementById('achSub').textContent = sub;
+  popup.classList.add('show');
+  setTimeout(() => popup.classList.remove('show'), 3500);
+}
+
+function renderBadges() {
+  const stats = JSON.parse(localStorage.getItem('smp_stats') || '{"totalQuizzes":0,"perfectScores":0,"subjectsTried":[]}');
+  stats.xp = state.xp;
+  
+  document.getElementById('badgesGrid').innerHTML = BADGES.map(b => {
+    const earned = state.earnedBadges.includes(b.id);
+    return `
+      <div class="badge-item ${earned ? 'earned' : 'locked'}">
+        <span class="emoji">${b.emoji}</span>
+        <div class="name">${b.name}</div>
+        <div class="req">${b.req}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateXPDisplay() {
+  const level = getLevel(state.xp);
+  document.getElementById('homeXP').textContent = state.xp;
+  document.getElementById('homeLevel').textContent = level;
+  document.getElementById('subjXP').textContent = state.xp;
+  document.getElementById('quizXP').textContent = state.xp;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function launchConfetti() {
+  const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#ef4444'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = (6 + Math.random() * 8) + 'px';
+    c.style.height = c.style.width;
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+
+window.addEventListener('load', init);
+</script>
+
+</body>
+</html>
