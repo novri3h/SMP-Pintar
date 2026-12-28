@@ -7,7 +7,7 @@ Belajar Seru untuk Siswa SMP Kelas 7-9 🚀
 
 > Aplikasi web edukasi gamifikasi untuk siswa SMP (Kelas 7–9) dengan sistem level, XP, dan penghargaan (achievements).
 
-🔗 **Live Demo:** https://username.github.io/smp-pintar/
+🔗 **Live Demo:** https://novri3h.github.io/SMP-Pintar/
 
 ## 📌 Tentang Proyek
 
