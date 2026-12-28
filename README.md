@@ -105,6 +105,37 @@ Grid 3×3 berisi **9 badge penghargaan** (saat ini semua dalam status *locked/te
 5. **Gamifikasi Penuh** — Level, XP, bintang, dan badges untuk memotivasi belajar
 6. **Banner Sambutan Personal** — Sapaan ramah untuk engagement pengguna
 
-## 🏆 Sistem Gamifikasi
 
-### Progression Path
+## 🛠️ Tech Stack
+
+- HTML, CSS (Tailwind CSS / custom), JavaScript
+- Atau framework: React / Vue / Next.js
+- State Management: untuk level, XP, dan badge (localStorage / backend)
+- Routing: React Router / Vue Router (untuk navigasi Kelas → Mapel → Kuis)
+- Ikon: Emoji native atau library seperti Lucide/Phosphor Icons
+
+
+## 🚀 Cara Menggunakan
+
+1. Buka aplikasi di browser
+2. Lihat **level** dan **bintang** di pojok kanan atas
+3. Pilih **kelas** (7, 8, atau 9)
+4. Klik **"Lanjut Pilih Mapel"** untuk memilih mata pelajaran
+5. Ikuti kuis untuk mendapatkan XP dan membuka **penghargaan**
+6. Kumpulkan semua 9 badge untuk menjadi **Master**!
+
+## 🎯 Target Pengguna
+
+- 👨‍🎓 Siswa SMP Kelas 7, 8, dan 9
+- 👩‍🏫 Guru sebagai media pembelajaran interaktif
+- 👨‍👩‍👧 Orang tua untuk memantau progress belajar
+
+## 📄 Lisensi
+
+[![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](https://lbesson.mit-license.org/) [![GitHub](https://badgen.net/badge/icon/github?icon=github&label)](https://github.com)
+
+## Credit
+> 𝕋𝕣𝕚 𝕙𝕒𝕣𝕥𝕠𝕟𝕠
+
+
+[![My Blogs](https://img.shields.io/badge/Blogger-FF5722?style=for-the-badge&logo=blogger&logoColor=white)](https://bit.ly/M-UMKM) [![Tik Tok](https://img.shields.io/badge/TikTok-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@_.n.a.d_) [![Facebook](https://img.shields.io/badge/Facebook-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://www.facebook.com/semut.nunggings/) [![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/nadhif.studio/) [![Twitter](https://img.shields.io/badge/Twitter-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white)](https://www.twitter.com/@ThE_dUduLs/)
