@@ -1,7 +1,7 @@
 # SMP Pintar
 Belajar Seru untuk Siswa SMP Kelas 7-9 🚀
 
-<img width="332" height="335" alt="Screenshot 2026-12-28 101131" src="https://github.com/user-attachments/assets/e44a9529-8f5b-429a-814c-bf65b7bba648" />
+<img width="947" height="488" alt="Screenshot 2026-12-30 220846" src="https://github.com/user-attachments/assets/27ffc333-c3b5-4bdd-ad9a-02d2010c94fd" />
 
 # 🎓 SMP Pintar — Platform Belajar Interaktif SMP
 
